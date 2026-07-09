@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mindar Library Sources</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fbfbfc;
+        --panel: #ffffff;
+        --line: #e6e7ea;
+        --line-strong: #d9dce1;
+        --text: #17181c;
+        --muted: #7b808a;
+        --soft: #f1f2f4;
+        --hover: #eceef1;
+        --active: #e4e7ec;
+        --badge: #e7e9ed;
+        --blue: #3b6fdc;
+        --green: #179c70;
+        --orange: #c56f2b;
+        --pink: #c83b73;
+        --purple: #7c54c7;
+        --sidebar-width: 272px;
+        --sidebar-collapsed-width: 64px;
+        --assistant-width: 360px;
+        --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.08);
+        --shadow-md: 0 8px 24px rgba(60, 64, 67, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        margin: 0;
+        height: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          "SF Pro Display",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+
+      svg {
+        display: block;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      .left,
+      .right {
+        background: var(--surface);
+      }
+
+      .left {
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .center {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        background: #fff;
+      }
+
+      .workspace {
+        width: min(1288px, calc(100% - 88px));
+        margin: 0 auto;
+        padding: 28px 0 64px;
+      }
+
+      .library-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 26px;
+      }
+
+      .library-title-block h1 {
+        margin: 0;
+        color: #17181c;
+        font-size: 30px;
+        font-weight: 760;
+        letter-spacing: -0.035em;
+      }
+
+      .library-title-copy {
+        max-width: 620px;
+        margin: 8px 0 0;
+        color: #747a84;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .view-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 22px;
+        padding: 0 0 11px;
+        border-bottom: 1px solid #eceef2;
+        background: transparent;
+      }
+
+      .view-tab {
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        padding: 0;
+        color: #7e828a;
+        font-size: 14px;
+        font-weight: 640;
+        text-decoration: none;
+        white-space: nowrap;
+        position: relative;
+      }
+
+      .view-tab.active {
+        color: var(--text);
+      }
+
+      .view-tab.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -12px;
+        height: 2px;
+        border-radius: 999px;
+        background: #2f6f63;
+      }
+
+      .files-panel {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.05);
+      }
+
+      .files-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 58px;
+        padding: 0 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .files-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .tool-button,
+      .save-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 12px;
+        border: 1px solid #e5e6ea;
+        border-radius: 10px;
+        background: #fff;
+        color: #4f5661;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .tool-button:hover,
+      .save-button:hover {
+        background: #f7f8fa;
+        border-color: var(--line-strong);
+      }
+
+      .save-button {
+        border-radius: 999px;
+        color: #30343b;
+      }
+
+      .files-table-wrap {
+        overflow: auto;
+      }
+
+      .files-table {
+        width: 100%;
+        min-width: 950px;
+        border-collapse: collapse;
+      }
+
+      .files-table th {
+        height: 42px;
+        padding: 0 16px;
+        border-bottom: 1px solid #edf0f3;
+        color: #8a909a;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      .files-table td {
+        height: 46px;
+        padding: 0 16px;
+        border-bottom: 1px solid #f0f1f3;
+        color: #3a404a;
+        font-size: 13px;
+        font-weight: 520;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
+
+      .files-table tr:hover td {
+        background: #fafbfc;
+      }
+
+      .file-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #22262d;
+        font-weight: 650;
+      }
+
+      .file-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: #f0f2f6;
+        color: #66707d;
+      }
+
+      .folder-pill,
+      .tag-pill,
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 9px;
+        border-radius: 999px;
+        background: #f2f3f5;
+        color: #606773;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .tag-list {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .tag-pill {
+        background: #eef4ff;
+        color: #4267b2;
+      }
+
+      .status-pill {
+        background: #edf8f3;
+        color: #218062;
+      }
+
+      .relationship {
+        color: #6f7580;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .muted-cell {
+        color: #b2b6bd;
+      }
+
+      .right {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        border-left: 1px solid var(--line);
+        background: #fff;
+      }
+
+      body.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+      }
+
+      body.assistant-collapsed .shell {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 0;
+      }
+
+      body.sidebar-collapsed.assistant-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) 0;
+      }
+
+      body.assistant-collapsed .right {
+        display: none;
+      }
+
+      .assistant-fab {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: #343840;
+        box-shadow: 0 12px 30px rgba(24, 27, 34, 0.16);
+        cursor: pointer;
+      }
+
+      body.assistant-collapsed .assistant-fab {
+        display: inline-flex;
+      }
+
+      @media (max-width: 1440px) {
+        :root {
+          --assistant-width: 320px;
+        }
+
+        .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.sidebar-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.assistant-collapsed .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 0;
+        }
+
+        body.sidebar-collapsed.assistant-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) 0;
+        }
+      }
+
+      @media (max-width: 1200px) {
+        .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        }
+
+        body.sidebar-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+        }
+
+        .right {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="assistant-collapsed">
+    <div class="shell">
+      <aside class="left" data-shared-left></aside>
+
+      <main class="center">
+        <section class="workspace">
+          <header class="library-topbar">
+            <div class="library-title-block">
+              <h1>Library</h1>
+              <p class="library-title-copy">Organize your personal, shared, and subscribed libraries as living knowledge assets that Mindar can understand, update, and use.</p>
+            </div>
+            <nav class="view-tabs" aria-label="Library views">
+              <a class="view-tab" href="Mindar-Library.html">
+                Libraries
+              </a>
+              <a class="view-tab" href="Mindar-Knowledge-Map.html">
+                Knowledge Map
+              </a>
+              <a class="view-tab active" href="Mindar-Files.html">
+                Sources
+              </a>
+            </nav>
+          </header>
+
+          <section class="files-panel" aria-label="Library sources">
+            <div class="files-toolbar">
+              <div class="files-tools">
+                <button class="tool-button" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h14v14H5V5Z" /><path d="M9 9h6M9 13h6M9 17h3" stroke-linecap="round" /></svg>
+                  Properties
+                </button>
+                <button class="tool-button" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M7 12h10M10 18h4" stroke-linecap="round" /></svg>
+                  Filter
+                </button>
+                <button class="tool-button" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" stroke-linecap="round" /></svg>
+                  Search
+                </button>
+              </div>
+              <button class="save-button" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h12l2 2v14H5V4Z" /><path d="M8 4v6h8V4M8 18h8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                Save As
+              </button>
+            </div>
+
+            <div class="files-table-wrap">
+              <table class="files-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Folder</th>
+                    <th>Relationship</th>
+                    <th>Topic</th>
+                    <th>Status</th>
+                    <th>Last Modified ↓</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">◇</span>Genspark Public Preview Release</span></td>
+                    <td><span class="folder-pill">Projects</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="tag-list"><span class="tag-pill">infrastructure</span><span class="tag-pill">meeting</span></span></td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>Jul 6, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>user</span></td>
+                    <td><span class="folder-pill">Agent Notes</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>Jul 3, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>untitled-4</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>Jul 3, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>preferences</span></td>
+                    <td><span class="folder-pill">Agent Notes</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>Jul 2, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>untitled-3</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>Jul 2, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">◇</span>Design Tool</span></td>
+                    <td><span class="folder-pill">Topics</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="tag-list"><span class="tag-pill">design</span><span class="tag-pill">team</span></span></td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>meeting-2026-07-01T09-12-18</span></td>
+                    <td><span class="folder-pill">Meetings</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">◇</span>AI CRO</span></td>
+                    <td><span class="folder-pill">Topics</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="tag-list"><span class="tag-pill">sales</span><span class="tag-pill">research</span></span></td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>AI CRO - Tool Landscape</span></td>
+                    <td><span class="folder-pill">Topics</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="tag-list"><span class="tag-pill">sales</span><span class="tag-pill">research</span></span></td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>AI CRO - Playbook</span></td>
+                    <td><span class="folder-pill">Topics</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="tag-list"><span class="tag-pill">sales</span><span class="tag-pill">research</span></span></td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>AI CRO - Pitfalls</span></td>
+                    <td><span class="folder-pill">Topics</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="tag-list"><span class="tag-pill">sales</span><span class="tag-pill">research</span></span></td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>AI CRO - Glossary</span></td>
+                    <td><span class="folder-pill">Topics</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="tag-list"><span class="tag-pill">sales</span><span class="tag-pill">research</span></span></td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>AI CRO - Fundamentals</span></td>
+                    <td><span class="folder-pill">Topics</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="tag-list"><span class="tag-pill">sales</span><span class="tag-pill">research</span></span></td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>untitled-2</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>untitled-1</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>meeting-2026-07-01T08-39-51</span></td>
+                    <td><span class="folder-pill">Meetings</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>Jul 1, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>untitled</span></td>
+                    <td><span class="folder-pill">Organizations</span></td>
+                    <td><span class="relationship">prospect</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>May 30, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>untitled</span></td>
+                    <td><span class="folder-pill">People</span></td>
+                    <td><span class="relationship">personal</span></td>
+                    <td class="muted-cell">-</td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>May 30, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">◇</span>test</span></td>
+                    <td><span class="folder-pill">People</span></td>
+                    <td><span class="relationship">team</span></td>
+                    <td><span class="tag-list"><span class="tag-pill">infrastructure</span></span></td>
+                    <td><span class="status-pill">active</span></td>
+                    <td>May 30, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>untitled</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>May 29, 2026</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-name"><span class="file-icon">□</span>Today</span></td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td class="muted-cell">-</td>
+                    <td>May 29, 2026</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <aside class="right" data-shared-assistant></aside>
+    </div>
+    <div data-shared-assistant-fab></div>
+    <script src="shared-layout.js"></script>
+  </body>
+</html>

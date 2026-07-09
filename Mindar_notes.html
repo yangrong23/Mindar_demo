@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mindar Notes</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fbfbfc;
+        --panel: #ffffff;
+        --line: #e6e7ea;
+        --line-strong: #d9dce1;
+        --text: #17181c;
+        --muted: #7b808a;
+        --soft: #f1f2f4;
+        --hover: #eceef1;
+        --active: #e4e7ec;
+        --badge: #e7e9ed;
+        --blue: #3b6fdc;
+        --green: #179c70;
+        --orange: #c56f2b;
+        --pink: #c83b73;
+        --purple: #7c54c7;
+        --sidebar-width: 272px;
+        --sidebar-collapsed-width: 64px;
+        --assistant-width: 360px;
+        --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.08);
+        --shadow-md: 0 8px 24px rgba(60, 64, 67, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        margin: 0;
+        height: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          "SF Pro Display",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+
+      svg {
+        display: block;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      .left,
+      .right {
+        background: var(--surface);
+      }
+
+      .left {
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .brand-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 14px 10px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .brand-logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        object-fit: contain;
+      }
+
+      .brand-name {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 9px;
+        color: #656b75;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .icon-button:hover {
+        background: var(--hover);
+      }
+
+      .expand-mark {
+        display: none;
+      }
+
+      .toggle-logo {
+        display: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        object-fit: contain;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 10px 14px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .quick-action {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: #424852;
+        text-decoration: none;
+      }
+
+      .quick-action::after {
+        position: absolute;
+        left: 50%;
+        bottom: -38px;
+        z-index: 20;
+        padding: 7px 10px;
+        border: 1px solid rgba(26, 28, 34, 0.1);
+        border-radius: 8px;
+        background: #17181c;
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(24, 27, 34, 0.16);
+        content: attr(data-tooltip);
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 4px);
+        transition:
+          opacity 140ms ease,
+          transform 140ms ease;
+        white-space: nowrap;
+      }
+
+      .quick-action:hover::after,
+      .quick-action:focus-visible::after {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      .quick-action:hover {
+        background: #fafafa;
+        border-color: var(--line-strong);
+      }
+
+      .quick-action.audio-action .quick-icon {
+        color: #d83b35;
+      }
+
+      .quick-action.audio-action:hover {
+        background: #fff7f6;
+        border-color: #efc4bf;
+      }
+
+      .quick-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .quick-symbol {
+        font-size: 20px;
+        font-weight: 650;
+        line-height: 1;
+      }
+
+      .nav-symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        color: #4f5661;
+        font-size: 16px;
+        font-weight: 600;
+        flex: 0 0 20px;
+      }
+
+      .left-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 8px 14px 14px;
+      }
+
+      .group {
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .group:first-child {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .group-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 8px 8px 12px;
+      }
+
+      .group-title {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .nav-list,
+      .meta-list {
+        display: grid;
+        gap: 2px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+
+      .nav-item,
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .nav-item:hover,
+      .meta-item:hover {
+        background: var(--hover);
+      }
+
+      .nav-item.active {
+        background: var(--active);
+        font-weight: 600;
+      }
+
+      .nav-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        color: #4f5661;
+        flex: 0 0 20px;
+      }
+
+      .nav-icon svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+      }
+
+      .nav-label {
+        min-width: 0;
+        flex: 1;
+        font-size: 15px;
+      }
+
+      .count-badge {
+        min-width: 18px;
+        padding: 0;
+        color: #8a9099;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1;
+        text-align: center;
+      }
+
+      .project-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 7px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 750;
+        flex: 0 0 20px;
+      }
+
+      .project-icon.p1 { background: var(--blue); }
+      .project-icon.p2 { background: var(--green); }
+      .project-icon.p3 { background: var(--orange); }
+      .project-icon.p4 { background: var(--pink); }
+
+      .left-footer {
+        flex: 0 0 auto;
+        padding: 10px 12px;
+        border-top: 1px solid var(--line);
+      }
+
+      .account-button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 48px;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .account-button:hover {
+        background: var(--hover);
+      }
+
+      .user-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: #5a73cf;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(44, 62, 120, 0.18);
+        flex: 0 0 34px;
+      }
+
+      .account-copy {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .user-name {
+        min-width: 0;
+        font-size: 14px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .plan-line {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+
+      .account-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        color: #858b96;
+        flex: 0 0 22px;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .center {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .nav-btn {
+        color: #606773;
+        font-size: 14px;
+      }
+
+      .top-tab {
+        display: inline-flex;
+        align-items: center;
+        min-width: 268px;
+        height: 50px;
+        padding: 0 16px;
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        background: #fff;
+        font-weight: 550;
+      }
+
+      .workspace {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+
+      .library-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 34px 34px 28px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .library-title h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .library-title p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .source-line {
+        margin-top: 6px;
+        color: #9aa0aa;
+        font-size: 13px;
+      }
+
+      .view-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .view-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 9px;
+        color: #606773;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .view-tab.active {
+        background: var(--soft);
+        color: var(--text);
+      }
+
+      .graph-area {
+        position: relative;
+        overflow: hidden;
+        background-image: radial-gradient(#1f2937 1px, transparent 1px);
+        background-size: 46px 46px;
+        background-color: #fff;
+      }
+
+      .graph-card {
+        position: absolute;
+        right: 18px;
+        top: 18px;
+        width: 190px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(24, 27, 34, 0.08);
+      }
+
+      .graph-card h3 {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .legend-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+      }
+
+      .legend-dot {
+        width: 13px;
+        height: 13px;
+        border-radius: 999px;
+      }
+
+      .node {
+        position: absolute;
+        display: grid;
+        place-items: center;
+      }
+
+      .node-dot {
+        width: 13px;
+        height: 13px;
+        border: 2px solid #15171c;
+        border-radius: 999px;
+      }
+
+      .node.large .node-dot {
+        width: 24px;
+        height: 24px;
+      }
+
+      .node span {
+        position: absolute;
+        top: 22px;
+        white-space: nowrap;
+        color: #8c93a0;
+        font-size: 10px;
+      }
+
+      .node.large span {
+        top: 29px;
+      }
+
+      .node-line {
+        position: absolute;
+        width: 170px;
+        height: 170px;
+        left: 48%;
+        top: 60%;
+        border: 1px solid rgba(82, 90, 104, 0.28);
+        border-radius: 50%;
+        transform: translate(-50%, -50%) rotate(-12deg);
+      }
+
+      .search-nodes {
+        position: absolute;
+        left: 50%;
+        bottom: 28px;
+        transform: translateX(-50%);
+        width: 310px;
+        height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 12px 34px rgba(24, 27, 34, 0.12);
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 44px;
+        text-align: center;
+      }
+
+      .right {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        border-left: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .right-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        height: 50px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .chat-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 650;
+      }
+
+      .assistant-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 14px 12px 18px;
+        background: #fff;
+      }
+
+      .assistant-intro {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 26px;
+      }
+
+      .assistant-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+        color: #383f49;
+      }
+
+      .assistant-intro h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .assistant-intro p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .side-section-title {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .prompt-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .knowledge-overview {
+        margin: 0 0 18px;
+      }
+
+      .knowledge-card {
+        position: relative;
+        overflow: hidden;
+        padding: 18px 18px 14px;
+        border: 1px solid #d8e7ff;
+        border-radius: 18px;
+        background:
+          radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.96), transparent 36%),
+          linear-gradient(180deg, #f4f9ff 0%, #f8fbff 58%, #fbfdff 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.92),
+          0 1px 0 rgba(54, 95, 145, 0.04);
+      }
+
+      .knowledge-card::before,
+      .knowledge-card::after {
+        position: absolute;
+        color: rgba(154, 166, 185, 0.075);
+        content: "Preview";
+        font-size: 21px;
+        font-weight: 760;
+        letter-spacing: 0.04em;
+        transform: rotate(-34deg);
+        pointer-events: none;
+      }
+
+      .knowledge-card::before {
+        left: 36px;
+        top: 88px;
+      }
+
+      .knowledge-card::after {
+        right: 28px;
+        top: 92px;
+      }
+
+      .knowledge-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .knowledge-card-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #252a33;
+        font-size: 16px;
+        font-weight: 780;
+        letter-spacing: -0.01em;
+      }
+
+      .knowledge-card-title .spark {
+        color: #9fc2ff;
+        font-size: 14px;
+      }
+
+      .knowledge-card-body {
+        display: flex;
+        min-height: 146px;
+        align-items: center;
+        justify-content: center;
+        color: #676f7c;
+        font-size: 13.5px;
+        line-height: 1.55;
+        text-align: center;
+        padding: 10px 8px 2px;
+      }
+
+      .knowledge-summary-tile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 54px;
+        margin-top: 10px;
+        padding: 0 13px;
+        border: 1px solid transparent;
+        border-radius: 15px;
+        background: #f5f6f8;
+        color: #252a33;
+        font-size: 14px;
+        font-weight: 720;
+      }
+
+      .knowledge-summary-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #2678ff;
+        color: #fff;
+        flex: 0 0 30px;
+      }
+
+      .prompt-card {
+        padding: 13px 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fbfbfc;
+      }
+
+      .prompt-card strong {
+        display: block;
+        font-size: 15px;
+      }
+
+      .prompt-card span {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .composer-wrap {
+        flex: 0 0 auto;
+        padding: 14px 12px 12px;
+        border-top: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .composer {
+        padding: 16px 16px 12px;
+        border: 2px solid #d4d7dc;
+        border-radius: 16px;
+        background: #fff;
+      }
+
+      .composer-input {
+        min-height: 48px;
+        color: #717784;
+        font-size: 14px;
+      }
+
+      .composer-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .composer-left,
+      .composer-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #707682;
+        font-size: 14px;
+      }
+
+      .circle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--soft);
+      }
+
+      body.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+      }
+
+      body.sidebar-collapsed .brand-bar {
+        justify-content: center;
+        padding: 14px 10px 10px;
+      }
+
+      body.sidebar-collapsed .brand {
+        display: none;
+      }
+
+      body.sidebar-collapsed .brand-actions {
+        justify-content: center;
+      }
+
+      body.sidebar-collapsed .brand-name,
+      body.sidebar-collapsed .brand-logo,
+      body.sidebar-collapsed .nav-label,
+      body.sidebar-collapsed .count-badge,
+      body.sidebar-collapsed .group-title,
+      body.sidebar-collapsed .group-title-row .icon-button,
+      body.sidebar-collapsed .account-copy,
+      body.sidebar-collapsed .account-menu {
+        display: none;
+      }
+
+      body.sidebar-collapsed .collapse-mark {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle svg {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle .toggle-logo {
+        display: block;
+      }
+
+      body.sidebar-collapsed #sidebarToggle:hover .toggle-logo,
+      body.sidebar-collapsed #sidebarToggle:focus-visible .toggle-logo {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle:hover svg,
+      body.sidebar-collapsed #sidebarToggle:focus-visible svg,
+      body.sidebar-collapsed #sidebarToggle:hover .expand-mark,
+      body.sidebar-collapsed #sidebarToggle:focus-visible .expand-mark {
+        display: block;
+      }
+
+      body.sidebar-collapsed .quick-actions {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 8px 10px 12px;
+      }
+
+      body.sidebar-collapsed .quick-action {
+        min-height: 40px;
+        border-radius: 10px;
+      }
+
+      body.sidebar-collapsed .quick-action::after {
+        top: 50%;
+        bottom: auto;
+        left: calc(100% + 10px);
+        transform: translate(-4px, -50%);
+      }
+
+      body.sidebar-collapsed .quick-action:hover::after,
+      body.sidebar-collapsed .quick-action:focus-visible::after {
+        transform: translate(0, -50%);
+      }
+
+      body.sidebar-collapsed .left-scroll {
+        padding: 8px 8px 14px;
+      }
+
+      body.sidebar-collapsed .group {
+        margin-top: 12px;
+        padding-top: 12px;
+      }
+
+      body.sidebar-collapsed .group-title-row {
+        display: block;
+        height: 0;
+        padding: 0;
+      }
+
+      body.sidebar-collapsed .nav-item,
+      body.sidebar-collapsed .meta-item {
+        justify-content: center;
+        gap: 0;
+        min-height: 40px;
+        padding: 0;
+      }
+
+      body.sidebar-collapsed .recents-group {
+        display: none;
+      }
+
+      body.sidebar-collapsed .left-footer {
+        padding: 10px 8px;
+      }
+
+      body.sidebar-collapsed .account-button {
+        justify-content: center;
+        min-height: 40px;
+        padding: 4px;
+      }
+
+      body.sidebar-collapsed .user-avatar {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+      }
+
+      body.notes-page .shell {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+      }
+
+      body.notes-page.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+      }
+
+      body.notes-page.assistant-collapsed .shell {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 0;
+      }
+
+      body.notes-page.sidebar-collapsed.assistant-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) 0;
+      }
+
+      body.notes-page .center {
+        overflow: hidden;
+      }
+
+      .notes-workspace {
+        position: relative;
+        display: grid;
+        grid-template-columns: 304px minmax(0, 1fr);
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      body.notes-page.notes-list-collapsed .notes-workspace {
+        grid-template-columns: 0 minmax(0, 1fr);
+      }
+
+      .notes-list-panel {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        background: #fff;
+        overflow: hidden;
+        transition:
+          opacity 160ms ease,
+          border-color 160ms ease;
+      }
+
+      body.notes-page.notes-list-collapsed .notes-list-panel {
+        opacity: 0;
+        border-right-color: transparent;
+        pointer-events: none;
+      }
+
+      .notes-list-head {
+        padding: 16px 12px 11px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .notes-head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .notes-head-row h1 {
+        margin: 0;
+        color: #17181c;
+        font-size: 21px;
+        font-weight: 720;
+        letter-spacing: -0.03em;
+      }
+
+      .notes-head-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .notes-create-bar {
+        padding: 10px 12px 8px;
+        background: #fff;
+      }
+
+      .create-menu {
+        position: relative;
+      }
+
+      .create-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        color: #5f6672;
+        cursor: pointer;
+      }
+
+      .create-trigger:hover {
+        background: var(--hover);
+      }
+
+      .create-trigger.wide {
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 38px;
+        padding: 0 14px;
+        border-color: #e5e6ea;
+        border-radius: 999px;
+        background: #fff;
+        color: #2d323a;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .create-trigger.wide:hover {
+        background: #fff;
+        border-color: #dfe4ee;
+      }
+
+      .notes-panel-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        color: #5f6672;
+        cursor: pointer;
+      }
+
+      .notes-panel-trigger:hover {
+        background: var(--hover);
+      }
+
+      .notes-panel-expand {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 24;
+        display: none;
+        box-shadow: 0 10px 24px rgba(24, 27, 34, 0.08);
+      }
+
+      body.notes-page.notes-list-collapsed .notes-panel-expand {
+        display: inline-flex;
+      }
+
+      .create-popover {
+        position: absolute;
+        top: 40px;
+        right: 0;
+        z-index: 31;
+        display: none;
+        width: 170px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 14px 32px rgba(24, 27, 34, 0.14);
+      }
+
+      .create-menu:hover .create-popover,
+      .create-menu:focus-within .create-popover {
+        display: grid;
+        gap: 2px;
+      }
+
+      .create-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: #343840;
+        font-size: 13px;
+        font-weight: 640;
+      }
+
+      .create-option:hover {
+        background: var(--soft);
+      }
+
+      .create-option.record {
+        color: #c9342f;
+      }
+
+      .notes-create-bar .create-popover {
+        top: calc(100% + 8px);
+        right: auto;
+        left: 0;
+        width: 100%;
+      }
+
+      .filter-menu {
+        position: relative;
+      }
+
+      .filter-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        color: #5f6672;
+        cursor: pointer;
+      }
+
+      .filter-trigger:hover {
+        background: var(--hover);
+      }
+
+      .filter-popover {
+        position: absolute;
+        top: 40px;
+        right: 0;
+        z-index: 30;
+        display: none;
+        width: 184px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 14px 32px rgba(24, 27, 34, 0.14);
+      }
+
+      .filter-menu:hover .filter-popover,
+      .filter-menu:focus-within .filter-popover {
+        display: grid;
+        gap: 2px;
+      }
+
+      .filter-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: #3e434b;
+        font-size: 13px;
+        font-weight: 620;
+      }
+
+      .filter-option:hover,
+      .filter-option.active {
+        background: var(--soft);
+      }
+
+      .note-list {
+        display: grid;
+        flex: 1;
+        min-height: 0;
+        align-content: start;
+        gap: 2px;
+        overflow: auto;
+        padding: 8px 7px 18px;
+      }
+
+      .note-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 9px;
+        min-height: 68px;
+        padding: 8px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .note-row > span:last-child {
+        min-width: 0;
+        align-self: center;
+      }
+
+      .note-row:hover {
+        background: #f4f5f7;
+      }
+
+      .note-row.active {
+        border-color: #e0e3e8;
+        background: #f0f2f5;
+        color: var(--text);
+        box-shadow: none;
+      }
+
+      .note-row.active::before {
+        display: none;
+      }
+
+      .note-type {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 29px;
+        height: 29px;
+        border: 1px solid #e5ddcf;
+        border-radius: 9px;
+        background: #fff;
+        color: #6f7682;
+        margin-top: 1px;
+      }
+
+      .note-row.active .note-type {
+        border-color: #efd1cd;
+        background: #fff4f3;
+        color: #d83b35;
+      }
+
+      .note-title {
+        display: -webkit-box;
+        overflow: hidden;
+        max-width: 100%;
+        font-size: 13.5px;
+        font-weight: 680;
+        line-height: 1.28;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .note-row.active .note-title {
+        font-weight: 720;
+      }
+
+      .note-meta {
+        display: block;
+        margin-top: 4px;
+        overflow: hidden;
+        color: #8a9099;
+        font-size: 12px;
+        line-height: 1.32;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .note-row.active .note-meta {
+        color: #7d838d;
+      }
+
+      .note-detail {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        background: #fff;
+      }
+
+      .note-detail-inner {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 42px 52px 72px;
+      }
+
+      .note-topline {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .note-heading h1 {
+        margin: 0;
+        color: #111217;
+        font-size: 31px;
+        font-weight: 760;
+        letter-spacing: -0.03em;
+        line-height: 1.16;
+      }
+
+      .note-time {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin-top: 16px;
+        color: #7a808b;
+        font-size: 14px;
+        font-weight: 560;
+      }
+
+      .note-time span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .note-source-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #7a808b;
+      }
+
+      .note-source-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px 4px 6px;
+        margin: -4px -10px -4px -6px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        transition:
+          background 160ms ease,
+          border-color 160ms ease,
+          color 160ms ease;
+      }
+
+      .note-source-trigger:hover {
+        border-color: #e5e6ea;
+        background: #f7f8fa;
+        color: #454950;
+      }
+
+      .note-source-trigger svg {
+        flex: 0 0 auto;
+      }
+
+      .note-source-value {
+        font-size: 13px;
+        font-weight: 560;
+      }
+
+      .live-switch {
+        display: none;
+      }
+
+      .sync-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 30px;
+        padding: 0 12px;
+        border: 1px solid #d7e8dc;
+        border-radius: 999px;
+        background: #f3fbf6;
+        color: #1d7d58;
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+        transition:
+          background 160ms ease,
+          border-color 160ms ease,
+          color 160ms ease;
+      }
+
+      .sync-pill:hover {
+        background: #e8f7ee;
+        border-color: #bfe4cc;
+      }
+
+      .sync-pill .sync-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+      }
+
+      .sync-pill.is-off {
+        border-color: #e5e6ea;
+        background: #f7f8fa;
+        color: #7a808b;
+      }
+
+      .sync-pill.is-off .sync-dot {
+        background: #b0b5bd;
+        box-shadow: none;
+      }
+
+      .tool-button.favorite {
+        color: #626975;
+      }
+
+      .tool-button.delete {
+        color: #e1433c;
+        border-color: #f2d4d2;
+      }
+
+      .tool-button.delete:hover {
+        background: #fff5f4;
+      }
+
+      .note-automation-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 48px 24px 24px;
+        background: rgba(24, 27, 34, 0.28);
+        backdrop-filter: blur(3px);
+      }
+
+      .note-automation-backdrop.is-open {
+        display: flex;
+      }
+
+      .note-automation-modal {
+        width: min(640px, 100%);
+        max-height: calc(100vh - 72px);
+        overflow: auto;
+        border: 1px solid #e5e6ea;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 24px 64px rgba(24, 27, 34, 0.18);
+      }
+
+      .note-automation-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 22px 24px 0;
+      }
+
+      .note-automation-head h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 720;
+        letter-spacing: -0.02em;
+      }
+
+      .note-automation-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        color: #8b919b;
+        font-size: 12px;
+        font-weight: 560;
+      }
+
+      .note-automation-meta .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #1d7d58;
+      }
+
+      .note-automation-meta .status-pill .sync-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #22c55e;
+      }
+
+      .note-automation-form {
+        display: grid;
+        gap: 16px;
+        padding: 18px 24px 20px;
+      }
+
+      .note-automation-form .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .note-automation-form label,
+      .note-automation-form .field-label {
+        color: #3a404a;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .note-automation-form .field-hint {
+        margin-top: -4px;
+        color: #8b919b;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      .note-automation-form .text-input,
+      .note-automation-form .select-input,
+      .note-automation-form .date-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #e5e6ea;
+        border-radius: 10px;
+        background: #fff;
+        color: #17181c;
+        font: inherit;
+        font-size: 14px;
+      }
+
+      .note-automation-form .workspace-input {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid #e5e6ea;
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .note-automation-form .workspace-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #f2f3f5;
+        color: #4f5661;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .note-automation-form .prompt-wrap {
+        overflow: hidden;
+        border: 1px solid #e5e6ea;
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .note-automation-form .prompt-textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px 14px 8px;
+        border: 0;
+        resize: vertical;
+        background: transparent;
+        color: #17181c;
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .note-automation-form .prompt-textarea:focus {
+        outline: none;
+      }
+
+      .note-automation-form .prompt-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 42px;
+        padding: 0 10px 8px;
+      }
+
+      .note-automation-form .prompt-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .note-automation-form .tool-chip,
+      .note-automation-form .access-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 10px;
+        border: 1px solid #eceef2;
+        border-radius: 999px;
+        background: #fff;
+        color: #4f5661;
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .note-automation-form .access-chip {
+        border-color: #f0dcc8;
+        background: #fff8f2;
+        color: #b56a2c;
+      }
+
+      .note-automation-form .tool-chip svg,
+      .note-automation-form .access-chip svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .note-automation-form .schedule-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 10px;
+        background: #f4f4f5;
+      }
+
+      .note-automation-form .schedule-tab {
+        height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #7e828a;
+        cursor: pointer;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .note-automation-form .schedule-tab.active {
+        background: #fff;
+        color: #25282e;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.06);
+      }
+
+      .note-automation-form .schedule-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 120px;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .note-automation-form .time-input-wrap {
+        position: relative;
+      }
+
+      .note-automation-form .time-input-wrap svg {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        color: #8b919b;
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
+
+      .note-automation-form .time-input-wrap .text-input {
+        padding-right: 36px;
+      }
+
+      .note-automation-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 24px 22px;
+      }
+
+      .note-automation-footer-left,
+      .note-automation-footer-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .note-automation-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 10px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .note-automation-btn.ghost {
+        border: 1px solid #e5e6ea;
+        background: #fff;
+        color: #4f5661;
+      }
+
+      .note-automation-btn.danger {
+        border: 1px solid #f2d4d2;
+        background: #fff;
+        color: #e1433c;
+      }
+
+      .note-automation-btn.primary {
+        border: 0;
+        background: #17181c;
+        color: #fff;
+      }
+
+      .note-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .note-tabs {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .note-tabs-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 30px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .note-tabs-row .note-tabs {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .note-template-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 10px;
+        flex: 0 0 auto;
+      }
+
+      .note-template-picker {
+        position: relative;
+      }
+
+      .note-template-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: #454950;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .note-template-trigger svg {
+        flex: 0 0 auto;
+        color: #757b86;
+      }
+
+      .note-template-caret {
+        color: #757b86;
+        font-size: 11px;
+      }
+
+      .note-template-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        min-width: 220px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(24, 27, 34, 0.12);
+        z-index: 6;
+      }
+
+      .note-template-menu[hidden] {
+        display: none;
+      }
+
+      .note-template-option {
+        display: block;
+        width: 100%;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        text-align: left;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .note-template-option:hover,
+      .note-template-option.is-active {
+        background: var(--hover);
+      }
+
+      .note-template-option strong {
+        display: block;
+        font-size: 13px;
+        color: #111217;
+      }
+
+      .note-template-option span {
+        display: block;
+        margin-top: 2px;
+        font-size: 11px;
+        color: #757b86;
+      }
+
+      .note-template-generate {
+        height: 34px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: #17181c;
+        color: #fff;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .note-content-shell {
+        position: relative;
+        margin-top: 28px;
+      }
+
+      .note-content-shell .note-content {
+        margin-top: 0;
+        padding-right: 44px;
+      }
+
+      .note-content-toolbar {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 2;
+      }
+
+      .note-content-tool {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        color: #757b86;
+        cursor: pointer;
+      }
+
+      .note-content-tool:hover,
+      .note-content-tool.is-active {
+        color: #111217;
+        border-color: #cfd4dc;
+        background: #fbfbfc;
+      }
+
+      .note-find-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fbfbfc;
+      }
+
+      .note-find-bar[hidden] {
+        display: none;
+      }
+
+      .note-find-bar input {
+        flex: 1 1 140px;
+        min-width: 120px;
+        height: 34px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        font: inherit;
+        font-size: 13px;
+      }
+
+      .note-find-bar button {
+        height: 34px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .note-find-close {
+        width: 34px;
+        padding: 0 !important;
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .note-origin-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 28px;
+        margin-top: 26px;
+        padding-bottom: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .note-origin-switch[hidden] {
+        display: none;
+      }
+
+      .note-origin-tab {
+        padding: 0 0 14px;
+        border: 0;
+        background: none;
+        color: #757b86;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 680;
+        cursor: pointer;
+      }
+
+      .note-origin-tab.active {
+        color: #111217;
+        border-bottom: 2px solid #111217;
+      }
+
+      .note-source-view {
+        margin-top: 28px;
+      }
+
+      .note-source-view[hidden],
+      .note-notes-view[hidden] {
+        display: none !important;
+      }
+
+      .note-source-view:not([hidden]),
+      .note-notes-view:not([hidden]) {
+        display: block;
+      }
+
+      .source-player-head {
+        display: inline-flex;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #111217;
+        color: #111217;
+        font-size: 15px;
+        font-weight: 720;
+      }
+
+      .source-player-time {
+        margin-top: 18px;
+        color: #111217;
+        font-size: 14px;
+        font-weight: 560;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .source-player-time span:last-child {
+        color: #9aa0aa;
+      }
+
+      .source-waveform-wrap {
+        position: relative;
+        margin-top: 14px;
+        padding: 8px 0 4px;
+      }
+
+      .source-waveform {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        height: 56px;
+        overflow: hidden;
+      }
+
+      .source-waveform span {
+        flex: 1 1 0;
+        min-width: 2px;
+        max-width: 4px;
+        border-radius: 999px;
+        background: #d8dbe2;
+        transition: background 120ms ease;
+      }
+
+      .source-waveform span.is-played {
+        background: #111217;
+      }
+
+      .source-waveform-playhead {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #111217;
+        pointer-events: none;
+        transform: translateX(-1px);
+      }
+
+      .source-player-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .source-control-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid #e5e6ea;
+        border-radius: 999px;
+        background: #fff;
+        color: #111217;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .source-control-btn.is-primary {
+        width: 52px;
+        height: 52px;
+        border-color: #111217;
+      }
+
+      .source-control-btn.is-speed {
+        width: auto;
+        min-width: 44px;
+        padding: 0 12px;
+        gap: 4px;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .source-ai-hint {
+        margin-top: 18px;
+        text-align: center;
+        color: #9aa0aa;
+        font-size: 12px;
+      }
+
+      .source-section {
+        margin-top: 34px;
+        padding-top: 28px;
+        border-top: 1px solid var(--line);
+      }
+
+      .source-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .source-section-head h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 720;
+      }
+
+      .source-feedback {
+        display: inline-flex;
+        gap: 8px;
+      }
+
+      .source-feedback button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #e5e6ea;
+        border-radius: 999px;
+        background: #fff;
+        color: #757b86;
+        cursor: pointer;
+      }
+
+      .source-outline-list {
+        display: grid;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .source-outline-item {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+
+      .source-outline-item button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #111217;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 560;
+        text-align: left;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+
+      .source-outline-item span {
+        color: #454950;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .source-transcript-list {
+        display: grid;
+        gap: 22px;
+      }
+
+      .source-transcript-block time {
+        display: block;
+        margin-bottom: 8px;
+        color: #9aa0aa;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .source-transcript-block p {
+        margin: 0;
+        color: #454950;
+        font-size: 16px;
+        line-height: 1.75;
+      }
+
+      .note-tab {
+        padding: 0 0 14px;
+        color: #757b86;
+        font-size: 15px;
+        font-weight: 680;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .note-tab.active {
+        color: #111217;
+        border-bottom: 2px solid #111217;
+      }
+
+      .speaker-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-top: 34px;
+        padding: 16px 18px;
+        border: 1px solid #cfe0ff;
+        border-radius: 10px;
+        background: #eef5ff;
+        color: #2f66d6;
+      }
+
+      .speaker-copy {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .speaker-copy strong {
+        display: block;
+        font-size: 15px;
+      }
+
+      .speaker-copy span {
+        display: block;
+        margin-top: 3px;
+        font-size: 13px;
+      }
+
+      .speaker-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        flex: 0 0 auto;
+      }
+
+      .register-button {
+        height: 34px;
+        padding: 0 14px;
+        border: 1px solid #a9cbff;
+        border-radius: 8px;
+        background: #eef6ff;
+        color: #2f66d6;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .note-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .tool-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: #626975;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .tool-button:hover {
+        background: var(--hover);
+      }
+
+      .tool-button.danger {
+        color: #e1433c;
+      }
+
+      .tool-button.live {
+        border-color: #cfe3d8;
+        color: #1d7d58;
+      }
+
+      .tool-button.replace {
+        border-color: #cfdcff;
+        background: #eef4ff;
+        color: #315fc1;
+      }
+
+      .tool-symbol {
+        color: #4f5661;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .more-menu {
+        position: relative;
+      }
+
+      .more-popover {
+        position: absolute;
+        top: 40px;
+        right: 0;
+        z-index: 28;
+        display: none;
+        width: 150px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 14px 32px rgba(24, 27, 34, 0.14);
+      }
+
+      .more-menu:hover .more-popover,
+      .more-menu:focus-within .more-popover {
+        display: grid;
+        gap: 2px;
+      }
+
+      .more-option {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: #3e434b;
+        font-size: 13px;
+        font-weight: 640;
+      }
+
+      .more-option:hover {
+        background: var(--soft);
+      }
+
+      .more-option.danger {
+        color: #e1433c;
+      }
+
+      body.notes-page .right {
+        overflow: hidden;
+      }
+
+      body.notes-page.assistant-collapsed .right {
+        display: none;
+      }
+
+      .assistant-fab {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: #343840;
+        box-shadow: 0 12px 30px rgba(24, 27, 34, 0.16);
+        cursor: pointer;
+      }
+
+      body.notes-page.assistant-collapsed .assistant-fab {
+        display: inline-flex;
+      }
+
+      .note-content {
+        color: #454950;
+        font-size: 16px;
+        line-height: 1.7;
+      }
+
+      .note-tab-panel.active {
+        display: block;
+      }
+
+      .note-content p {
+        margin: 0 0 22px;
+      }
+
+      .note-content ul {
+        display: grid;
+        gap: 14px;
+        margin: 24px 0 0;
+        padding-left: 28px;
+      }
+
+      .note-content li::marker {
+        color: #cfd4dc;
+      }
+
+      @media (max-width: 1440px) {
+        :root {
+          --assistant-width: 320px;
+        }
+
+        .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.sidebar-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.notes-page .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.notes-page.sidebar-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.notes-page.assistant-collapsed .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 0;
+        }
+
+        body.notes-page.sidebar-collapsed.assistant-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) 0;
+        }
+
+        .notes-workspace {
+          grid-template-columns: 280px minmax(0, 1fr);
+        }
+      }
+
+      @media (max-width: 1200px) {
+        .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        }
+
+        body.sidebar-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+        }
+
+        .right {
+          display: none;
+        }
+
+        .notes-workspace {
+          grid-template-columns: 280px minmax(0, 1fr);
+        }
+
+        .note-detail-inner {
+          padding: 36px 34px 64px;
+        }
+      }
+    </style>
+  </head>
+  <body class="notes-page">
+    <div class="shell">
+      <aside class="left" data-shared-left></aside>
+
+      <main class="center">
+        <section class="notes-workspace">
+          <aside class="notes-list-panel">
+            <div class="notes-list-head">
+              <div class="notes-head-row">
+                <h1>Notes</h1>
+                <div class="notes-head-actions">
+                  <div class="filter-menu">
+                    <button class="filter-trigger" type="button" aria-label="Filter notes">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M4 5h16l-6 7v5l-4 2v-7L4 5Z" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <div class="filter-popover">
+                      <div class="filter-option active">All <span>✓</span></div>
+                      <div class="filter-option">Created by me</div>
+                      <div class="filter-option">Shared with me</div>
+                      <div class="filter-option">Recording</div>
+                      <div class="filter-option">Favorites</div>
+                    </div>
+                  </div>
+                  <button
+                    class="notes-panel-trigger"
+                    id="notesListCollapse"
+                    type="button"
+                    aria-label="Collapse notes list"
+                  >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="4" y="4" width="16" height="16" rx="3" />
+                      <path d="M9 4v16M15 9l-3 3 3 3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="notes-create-bar">
+              <div class="create-menu">
+                <button class="create-trigger wide" type="button" aria-label="Add note">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                  </svg>
+                  <span>Add note</span>
+                </button>
+                <div class="create-popover">
+                  <div class="create-option">
+                    <span>✎</span>
+                    New note
+                  </div>
+                  <div class="create-option record">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <rect x="9" y="3.5" width="6" height="11" rx="3" />
+                      <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21" stroke-linecap="round" />
+                    </svg>
+                    Record
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="note-list">
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="9" y="3.5" width="6" height="11" rx="3" />
+                    <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Confirm whether the other side can hear audio</span>
+                  <span class="note-meta">9h ago · 12s</span>
+                </span>
+              </a>
+              <a class="note-row active" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="9" y="3.5" width="6" height="11" rx="3" />
+                    <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Figma collaboration platform efficiency review</span>
+                  <span class="note-meta">9h ago · 1m</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="5" width="16" height="13" rx="2" />
+                    <path d="M9 21h6M12 18v3" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">The real truth about my parents</span>
+                  <span class="note-meta">9h ago · 4s</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="5" width="16" height="13" rx="2" />
+                    <path d="M9 21h6M12 18v3" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Recording...</span>
+                  <span class="note-meta">9h ago</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="5" width="16" height="13" rx="2" />
+                    <path d="M9 21h6M12 18v3" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Recording...</span>
+                  <span class="note-meta">9h ago</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="5" width="16" height="13" rx="2" />
+                    <path d="M9 21h6M12 18v3" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Short repeated conversation without content</span>
+                  <span class="note-meta">2d ago · 1m</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M6 4h8l4 4v12H6V4Z" stroke-linejoin="round" />
+                    <path d="M14 4v5h5M9 13h6M9 16h4" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Accelerating MVP delivery through team coordination</span>
+                  <span class="note-meta">Apr 25 · 7m</span>
+                </span>
+              </a>
+            </div>
+          </aside>
+
+          <article class="note-detail">
+            <button
+              class="notes-panel-trigger notes-panel-expand"
+              id="notesListExpand"
+              type="button"
+              aria-label="Expand notes list"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4" y="4" width="16" height="16" rx="3" />
+                <path d="M9 4v16M12 9l3 3-3 3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="note-detail-inner">
+              <div class="recording-inline" id="recordingInlineView" aria-label="Recording session">
+                <div class="recording-status-bar">
+                  <div class="recording-status-left">
+                    <span class="recording-dot" id="recordingDot"></span>
+                    <div>
+                      <div class="recording-timer" id="recordingTimer">00:00:00</div>
+                      <div class="muted-copy">Live recording · English</div>
+                    </div>
+                  </div>
+                  <div class="recording-wave" id="recordingWave" aria-hidden="true">
+                    <span style="animation-delay:0ms"></span>
+                    <span style="animation-delay:80ms;height:10px"></span>
+                    <span style="animation-delay:160ms;height:7px"></span>
+                    <span style="animation-delay:240ms;height:14px"></span>
+                    <span style="animation-delay:320ms;height:8px"></span>
+                    <span style="animation-delay:400ms;height:12px"></span>
+                    <span style="animation-delay:480ms;height:6px"></span>
+                  </div>
+                </div>
+                <div class="recording-transcript-box" id="recordingTranscript"></div>
+                <div class="recording-controls">
+                  <div class="recording-control-group">
+                    <button class="recording-button" type="button" id="recordingPauseBtn">Pause</button>
+                    <button class="recording-button primary" type="button" id="recordingStopBtn">Stop &amp; save</button>
+                    <button class="recording-button danger" type="button" id="recordingDiscardBtn">Discard</button>
+                  </div>
+                  <span class="muted-copy">Transcript appears in real time when supported by your browser.</span>
+                </div>
+              </div>
+
+              <div class="note-detail-standard">
+              <div class="note-topline">
+                <div class="note-heading">
+                  <h1>Figma collaboration platform efficiency review</h1>
+                  <div class="note-time">
+                    <span>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="8" />
+                        <path d="M12 8v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      01:15
+                    </span>
+                    <span>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="4" y="5" width="16" height="15" rx="2" />
+                        <path d="M8 3v4M16 3v4M4 10h16" stroke-linecap="round" />
+                      </svg>
+                      2026/7/2 23:04
+                    </span>
+                    <button class="note-source-trigger" type="button" id="noteSourceTrigger" aria-label="Open source audio">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="9" y="3.5" width="6" height="11" rx="3" />
+                        <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21" stroke-linecap="round" />
+                      </svg>
+                      <span class="note-source-value">Web Recording</span>
+                    </button>
+                    <button class="sync-pill" type="button" id="noteSyncPill" aria-pressed="false">
+                      <span class="sync-dot" aria-hidden="true"></span>
+                      <span id="noteSyncLabel">Auto-sync off</span>
+                    </button>
+                  </div>
+                  <div class="note-header-actions">
+                    <button class="tool-button" type="button" id="addToLibraryButton">
+                      <span class="tool-symbol">☰</span>
+                      Add to Library
+                    </button>
+                    <button class="tool-button" type="button">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="7" cy="12" r="2" />
+                        <circle cx="17" cy="6" r="2" />
+                        <circle cx="17" cy="18" r="2" />
+                        <path d="M8.8 11 15.2 7M8.8 13 15.2 17" stroke-linecap="round" />
+                      </svg>
+                      Share & Export
+                    </button>
+                    <button class="tool-button favorite" type="button">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="m12 4 2.3 4.7 5.2.8-3.8 3.7.9 5.2L12 16l-4.6 2.4.9-5.2-3.8-3.7 5.2-.8L12 4Z" stroke-linejoin="round" />
+                      </svg>
+                      Favorite
+                    </button>
+                    <button class="tool-button delete" type="button">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M5 7h14M10 11v6M14 11v6M8 7l1-3h6l1 3M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="note-origin-switch" id="noteOriginSwitch" hidden>
+                <button class="note-origin-tab" type="button" data-note-view="source">来源</button>
+                <button class="note-origin-tab active" type="button" data-note-view="notes">笔记</button>
+              </div>
+
+              <div class="note-source-view" id="noteSourceView" hidden>
+                <div class="source-player-head">转写</div>
+                <div class="source-player-time">
+                  <span id="sourceAudioCurrent">00:00:00</span>
+                  <span> / </span>
+                  <span id="sourceAudioTotal">00:00:00</span>
+                </div>
+                <div class="source-waveform-wrap">
+                  <div class="source-waveform" id="sourceWaveform" aria-hidden="true"></div>
+                  <div class="source-waveform-playhead" id="sourceWaveformPlayhead" style="left: 0%"></div>
+                </div>
+                <div class="source-player-controls">
+                  <button class="source-control-btn is-primary" type="button" id="sourcePlayBtn" aria-label="Play or pause">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" id="sourcePlayIcon">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </button>
+                  <button class="source-control-btn" type="button" id="sourceRewindBtn" aria-label="Rewind 15 seconds">15</button>
+                  <button class="source-control-btn" type="button" id="sourceForwardBtn" aria-label="Forward 15 seconds">15</button>
+                  <button class="source-control-btn is-speed" type="button" id="sourceSpeedBtn">1x</button>
+                  <button class="source-control-btn" type="button" aria-label="AI clip" title="AI clip">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M4 8V4h4M20 16v4h-4M4 4l6 6M20 20l-6-6" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="source-ai-hint">内容由 AI 生成，仅供参考</p>
+
+                <section class="source-section">
+                  <div class="source-section-head">
+                    <h3>大纲</h3>
+                    <div class="source-feedback">
+                      <button type="button" aria-label="Helpful">👍</button>
+                      <button type="button" aria-label="Not helpful">👎</button>
+                    </div>
+                  </div>
+                  <ul class="source-outline-list" id="sourceOutlineList"></ul>
+                </section>
+
+                <section class="source-section">
+                  <div class="source-section-head">
+                    <h3>转写</h3>
+                    <div class="source-feedback">
+                      <button type="button" aria-label="Helpful">👍</button>
+                      <button type="button" aria-label="Not helpful">👎</button>
+                    </div>
+                  </div>
+                  <div class="source-transcript-list" id="sourceTranscriptList"></div>
+                </section>
+              </div>
+
+              <div class="note-notes-view" id="noteNotesView">
+              <div class="note-tabs-row">
+                <nav class="note-tabs" aria-label="Note views">
+                  <div class="note-tab">Transcript</div>
+                  <div class="note-tab active">Summary</div>
+                  <div class="note-tab">Action Items</div>
+                </nav>
+                <div class="note-template-actions">
+                  <div class="note-template-picker" id="noteTemplatePicker">
+                    <button class="note-template-trigger" type="button" id="noteTemplateTrigger" aria-expanded="false" aria-haspopup="listbox" aria-label="Customize summary template">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" stroke-linejoin="round" />
+                      </svg>
+                      <span>Customize</span>
+                      <span class="note-template-caret" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="note-template-menu" id="noteTemplateMenu" hidden role="listbox" aria-label="Summary templates"></div>
+                  </div>
+                  <button class="note-template-generate" type="button" id="noteTemplateGenerate">Generate</button>
+                </div>
+              </div>
+
+              <div class="speaker-banner">
+                <div class="speaker-copy">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="9" cy="8" r="3" />
+                    <path d="M3.8 19a5.2 5.2 0 0 1 10.4 0M16 11a2.6 2.6 0 1 0 0-5.2M18 19a4.4 4.4 0 0 0-3.2-4.2" stroke-linecap="round" />
+                  </svg>
+                  <span>
+                    <strong>Save speaker ID</strong>
+                    <span>Name speakers now so Mindar can recognize them in future recordings.</span>
+                  </span>
+                </div>
+                <div class="speaker-actions">
+                  <button class="register-button" type="button">Register speaker</button>
+                  <span>×</span>
+                </div>
+              </div>
+
+              <div class="note-content-shell">
+                <div class="note-content-toolbar">
+                  <button class="note-content-tool" type="button" id="noteFindReplaceBtn" aria-label="Find and replace" title="Find & Replace">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="8" cy="8" r="3" />
+                      <circle cx="8" cy="16" r="3" />
+                      <path d="M13 8h7M13 16h7M16 5l4 3-4 3M16 13l4 3-4 3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="note-find-bar" id="noteFindBar" hidden>
+                  <input type="search" id="noteFindInput" placeholder="Find in document" aria-label="Find" />
+                  <input type="text" id="noteReplaceInput" placeholder="Replace with" aria-label="Replace with" />
+                  <button type="button" id="noteFindNext">Find</button>
+                  <button type="button" id="noteReplaceOne">Replace</button>
+                  <button type="button" class="note-find-close" id="noteFindClose" aria-label="Close find and replace">×</button>
+                </div>
+                <div class="note-content"></div>
+              </div>
+              </div>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+      <aside class="right" data-shared-assistant></aside>
+    </div>
+    <div data-shared-assistant-fab></div>
+
+    <div class="note-automation-backdrop" id="noteAutomationBackdrop" aria-hidden="true">
+      <div class="note-automation-modal" role="dialog" aria-modal="true" aria-labelledby="noteAutomationTitle">
+        <div class="note-automation-head">
+          <div>
+            <h2 id="noteAutomationTitle">Edit automation</h2>
+          </div>
+          <div class="note-automation-meta" id="noteAutomationMeta">
+            <span>Started 2026/7/7</span>
+            <span>·</span>
+            <span>2 runs</span>
+            <span>·</span>
+            <span class="status-pill"><span class="sync-dot"></span>Active</span>
+          </div>
+        </div>
+
+        <form class="note-automation-form" id="noteAutomationForm">
+          <div class="field">
+            <label for="noteAutomationName">Name</label>
+            <input class="text-input" id="noteAutomationName" type="text" />
+          </div>
+
+          <div class="field">
+            <label for="noteAutomationWorkspace">Workspace (Optional)</label>
+            <div class="workspace-input">
+              <span class="workspace-tag" id="noteAutomationWorkspace">figma-review ✕</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="noteAutomationPrompt">Prompt</label>
+            <div class="prompt-wrap">
+              <textarea class="prompt-textarea" id="noteAutomationPrompt" placeholder="Describe what should stay fresh in this recording…"></textarea>
+              <div class="prompt-toolbar">
+                <div class="prompt-tools">
+                  <button class="tool-chip" type="button">⚡ Fast</button>
+                  <button class="tool-chip" type="button">🔨 Skills</button>
+                  <button class="tool-chip" type="button">🎓 Summon Expert</button>
+                </div>
+                <button class="access-chip" type="button">⚠ Full access</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">Connectors</div>
+            <div class="field-hint">(Check to authorize the connector for use in tasks without confirmation)</div>
+            <select class="select-input" id="noteAutomationConnectors">
+              <option value="feishu" selected>Feishu</option>
+              <option value="github">GitHub</option>
+              <option value="slack">Slack</option>
+              <option value="email">Email</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-label">Schedule</div>
+            <div class="schedule-tabs" role="tablist" aria-label="Schedule type">
+              <button class="schedule-tab active" type="button" data-schedule-tab="specific">Specific Time</button>
+              <button class="schedule-tab" type="button" data-schedule-tab="repeat">Repeats Every</button>
+              <button class="schedule-tab" type="button" data-schedule-tab="once">Once</button>
+            </div>
+            <div class="schedule-row">
+              <select class="select-input" id="noteAutomationFrequency">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="hourly">Hourly</option>
+              </select>
+              <div class="time-input-wrap">
+                <input class="text-input" id="noteAutomationTime" type="time" value="09:19" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 2.5" stroke-linecap="round" /></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="noteAutomationDateRange">Effective date range (Optional)</label>
+            <input class="date-input" id="noteAutomationDateRange" type="text" placeholder="Select effective dates" />
+          </div>
+        </form>
+
+        <div class="note-automation-footer">
+          <div class="note-automation-footer-left">
+            <button class="note-automation-btn danger" type="button" id="noteAutomationDelete">Delete</button>
+            <button class="note-automation-btn ghost" type="button" id="noteAutomationTest">▷ Test</button>
+            <button class="note-automation-btn ghost" type="button" id="noteAutomationPause">⏸ Pause</button>
+          </div>
+          <div class="note-automation-footer-right">
+            <button class="note-automation-btn ghost" type="button" id="noteAutomationCancel">Cancel</button>
+            <button class="note-automation-btn primary" type="button" id="noteAutomationSave">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="shared-layout.js"></script>
+    <script src="demo-interactions.js?v=20260709c"></script>
+    <script>
+      const notesListCollapse = document.getElementById("notesListCollapse");
+      const notesListExpand = document.getElementById("notesListExpand");
+
+      function setNotesListCollapsed(collapsed) {
+        document.body.classList.toggle("notes-list-collapsed", collapsed);
+        notesListCollapse.setAttribute("aria-pressed", String(collapsed));
+        notesListExpand.setAttribute("aria-pressed", String(!collapsed));
+      }
+
+      notesListCollapse.addEventListener("click", () => {
+        setNotesListCollapsed(true);
+      });
+
+      notesListExpand.addEventListener("click", () => {
+        setNotesListCollapsed(false);
+      });
+    </script>
+  </body>
+</html>

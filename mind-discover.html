@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mindar Discover - YouMind Style</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fbfbfc;
+        --line: #e6e7ea;
+        --line-strong: #d9dce1;
+        --text: #17181c;
+        --muted: #7b808a;
+        --soft: #f1f2f4;
+        --hover: #eceef1;
+        --active: #e4e7ec;
+        --blue: #3b6fdc;
+        --green: #179c70;
+        --orange: #c56f2b;
+        --pink: #c83b73;
+        --sidebar-width: 272px;
+        --sidebar-collapsed-width: 64px;
+        --content-border: #e6e7ea;
+        --content-radius: 16px;
+        --content-shadow: 0 1px 2px rgba(24, 27, 34, 0.04);
+        --content-shadow-hover: 0 12px 28px rgba(24, 27, 34, 0.08);
+      }
+
+      * { box-sizing: border-box; }
+
+      html {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        margin: 0;
+        height: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          "SF Pro Display",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+
+      svg { display: block; }
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      .left {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .brand-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 14px 10px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-logo,
+      .toggle-logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        object-fit: contain;
+      }
+
+      .toggle-logo {
+        display: none;
+        width: 24px;
+        height: 24px;
+      }
+
+      .brand-name {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 9px;
+        color: #656b75;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .icon-button:hover { background: var(--hover); }
+      .expand-mark { display: none; }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 10px 14px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .quick-action {
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: #424852;
+        text-decoration: none;
+      }
+
+      .quick-action:hover {
+        background: #fafafa;
+        border-color: var(--line-strong);
+      }
+
+      .quick-action.audio-action .quick-icon { color: #d83b35; }
+      .quick-icon { width: 20px; height: 20px; }
+
+      .left-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 8px 14px 14px;
+      }
+
+      .group {
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .group:first-child {
+        padding-top: 0;
+        margin-top: 0;
+        border-top: 0;
+      }
+
+      .group-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 8px 8px 12px;
+      }
+
+      .group-title {
+        color: #7b808a;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .nav-list {
+        display: grid;
+        gap: 2px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .nav-item:hover { background: var(--hover); }
+      .nav-item.active { background: var(--active); font-weight: 600; }
+
+      .nav-symbol,
+      .nav-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        color: #4f5661;
+        font-size: 16px;
+        font-weight: 600;
+        flex: 0 0 20px;
+      }
+
+      .nav-icon svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+      }
+
+      .nav-label {
+        min-width: 0;
+        flex: 1;
+        font-size: 15px;
+      }
+
+      .count-badge {
+        min-width: 18px;
+        color: #8a9099;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1;
+        text-align: center;
+      }
+
+      .project-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 7px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 750;
+        flex: 0 0 20px;
+      }
+
+      .project-icon.p1 { background: var(--blue); }
+      .project-icon.p2 { background: var(--green); }
+      .project-icon.p3 { background: var(--orange); }
+      .project-icon.p4 { background: var(--pink); }
+
+      .left-footer {
+        flex: 0 0 auto;
+        padding: 10px 12px;
+        border-top: 1px solid var(--line);
+      }
+
+      .account-button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 48px;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .account-button:hover { background: var(--hover); }
+
+      .user-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: #5a73cf;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(44, 62, 120, 0.18);
+        flex: 0 0 34px;
+      }
+
+      .account-copy {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .user-name {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .plan-line {
+        color: #7b808a;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+
+      .account-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        color: #858b96;
+        flex: 0 0 22px;
+      }
+
+      .center {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        background: #fff;
+      }
+
+      .ym-wrap {
+        width: min(1288px, calc(100% - 88px));
+        margin: 0 auto;
+        padding: 28px 0 64px;
+      }
+
+      .ym-topbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 32px;
+        margin-bottom: 32px;
+      }
+
+      .ym-title-row {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: 26px;
+        min-width: 0;
+      }
+
+      .ym-title-row h1 {
+        margin: 0;
+        color: #202226;
+        font-size: 28px;
+        font-weight: 730;
+        letter-spacing: -0.035em;
+      }
+
+      .ym-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 4px;
+        border-radius: 999px;
+        background: #f4f4f5;
+        margin-top: 2px;
+      }
+
+      .ym-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 34px;
+        padding: 0 15px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #7e828a;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 640;
+        white-space: nowrap;
+      }
+
+      .ym-tab:focus-visible {
+        outline: 2px solid rgba(79, 111, 202, 0.28);
+        outline-offset: 2px;
+      }
+
+      .ym-tab-symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        color: currentColor;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .ym-tab.active {
+        background: #fff;
+        color: #25282e;
+        box-shadow: 0 1px 3px rgba(24, 27, 34, 0.06);
+      }
+
+      .ym-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .ym-actions[hidden] {
+        display: none !important;
+      }
+
+      .ym-actions-stack {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        min-width: 0;
+      }
+
+      .ym-search {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        width: 290px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 560;
+      }
+
+      .ym-settings {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--blue);
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 8px 18px rgba(59, 111, 220, 0.18);
+      }
+
+      .ym-hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .ym-card {
+        border: 1px solid var(--content-border);
+        border-radius: var(--content-radius);
+        background: #fff;
+        box-shadow: var(--content-shadow);
+      }
+
+      .muted-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #767a82;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .topic-card {
+        --topic-bg-a: #f7fbff;
+        --topic-bg-b: #eef5ff;
+        --topic-glow: rgba(72, 116, 214, 0.15);
+        position: relative;
+        min-height: 238px;
+        overflow: hidden;
+        padding: 18px 22px 16px;
+        background: linear-gradient(120deg, var(--topic-bg-a), var(--topic-bg-b));
+      }
+
+      .topic-visual {
+        position: absolute;
+        right: 22px;
+        top: 10px;
+        z-index: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 112px;
+        height: 112px;
+        color: var(--topic-accent, #3b6fdc);
+        opacity: 0.92;
+        pointer-events: none;
+      }
+
+      .topic-visual svg {
+        width: 98px;
+        height: 98px;
+      }
+
+      .topic-visual .soft-fill {
+        fill: currentColor;
+        opacity: 0.1;
+      }
+
+      .topic-visual .mid-fill {
+        fill: currentColor;
+        opacity: 0.2;
+      }
+
+      .topic-visual .line {
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+      }
+
+      .topic-head {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .topic-copy {
+        min-width: 0;
+        max-width: calc(100% - 158px);
+      }
+
+      .topic-copy h2 {
+        margin: 0;
+        color: #24262b;
+        font-size: 20px;
+        font-weight: 730;
+        letter-spacing: -0.022em;
+      }
+
+      .topic-copy p {
+        max-width: 620px;
+        margin: 8px 0 0;
+        overflow: hidden;
+        color: #8f949d;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .related-row {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 9px;
+      }
+
+      .related-heading {
+        position: relative;
+        z-index: 1;
+        margin-top: 16px;
+        color: #4f5661;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .related-card {
+        min-width: 0;
+        padding: 11px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fbfbfc;
+      }
+
+      .related-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        color: #858a94;
+        font-size: 12px;
+        font-weight: 580;
+      }
+
+      .related-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: var(--tint);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 760;
+        flex: 0 0 26px;
+      }
+
+      .related-card strong {
+        display: block;
+        margin-top: 8px;
+        overflow: hidden;
+        color: #24262b;
+        font-size: 14px;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .related-card p {
+        display: -webkit-box;
+        margin: 7px 0 0;
+        overflow: hidden;
+        color: #8f949d;
+        font-size: 12px;
+        line-height: 1.35;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .topic-dots {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 11px;
+      }
+
+      .topic-dot {
+        width: 6px;
+        height: 6px;
+        border: 0;
+        border-radius: 999px;
+        background: #d4d7dd;
+        cursor: pointer;
+      }
+
+      .topic-dot.active {
+        width: 18px;
+        background: var(--blue);
+      }
+
+      .library-types {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin: 16px 0 54px;
+      }
+
+      .type-card {
+        min-height: 74px;
+        padding: 14px 15px 13px;
+        border: 1px solid var(--content-border);
+        border-radius: var(--content-radius);
+        background: #fff;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        text-align: left;
+        box-shadow: var(--content-shadow);
+        transition:
+          border-color 140ms ease,
+          background 140ms ease,
+          box-shadow 140ms ease;
+      }
+
+      .type-card:hover,
+      .type-card.active {
+        border-color: #d6dae2;
+        background: #fafbfc;
+        box-shadow: var(--content-shadow-hover);
+      }
+
+      .type-card:focus-visible {
+        outline: 2px solid rgba(79, 111, 202, 0.28);
+        outline-offset: 2px;
+      }
+
+      .type-head {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #24262b;
+        font-size: 16px;
+        font-weight: 680;
+      }
+
+      .type-head svg { color: var(--accent); }
+
+      .type-card span {
+        display: block;
+        margin-top: 18px;
+        color: #9a9ea6;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .editor-title {
+        margin: 0;
+        color: #202226;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.018em;
+      }
+
+      .list-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      .list-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+      }
+
+      .sort-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #f7f7f8;
+      }
+
+      .sort-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 28px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #747982;
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .sort-tab.active {
+        background: #fff;
+        color: #202226;
+        box-shadow: 0 1px 3px rgba(24, 27, 34, 0.06);
+      }
+
+      .sort-tab:focus-visible {
+        outline: 2px solid rgba(79, 111, 202, 0.28);
+        outline-offset: 2px;
+      }
+
+      .discover-view[hidden] { display: none !important; }
+
+      .ym-subtitle {
+        margin: 6px 0 0;
+        color: #8a9099;
+        font-size: 15px;
+        font-weight: 520;
+        line-height: 1.45;
+        max-width: 520px;
+      }
+
+      .ym-title-stack {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .ym-favorites {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: #25282e;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 640;
+        white-space: nowrap;
+      }
+
+      .ym-favorites:focus-visible {
+        outline: 2px solid rgba(79, 111, 202, 0.28);
+        outline-offset: 2px;
+      }
+
+      .ym-favorites-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #202226;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .discover-browse {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .discover-browse-filters {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 22px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+
+      .discover-browse-filters::-webkit-scrollbar { display: none; }
+
+      .discover-browse-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: -6px 0 18px;
+      }
+
+      .discover-browse-count {
+        color: #8a9099;
+        font-size: 14px;
+        font-weight: 520;
+      }
+
+      .discover-browse-tags {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .discover-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 999px;
+        background: #ececef;
+        color: #525860;
+        cursor: pointer;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 640;
+      }
+
+      .discover-tag svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .discover-tag:hover {
+        background: #e4e7ec;
+        color: #25282e;
+      }
+
+      .discover-browse-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .discover-browse-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 28px;
+      }
+
+      .discover-page-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #747982;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 640;
+      }
+
+      .discover-page-btn:hover:not(:disabled) {
+        background: #f1f2f4;
+        color: #25282e;
+      }
+
+      .discover-page-btn.active {
+        background: #ececef;
+        color: #25282e;
+      }
+
+      .discover-page-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .discover-filter {
+        flex: 0 0 auto;
+        height: 34px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #747982;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 640;
+        white-space: nowrap;
+      }
+
+      .discover-filter.active {
+        background: #ececef;
+        color: #25282e;
+      }
+
+      .discover-filter:focus-visible {
+        outline: 2px solid rgba(79, 111, 202, 0.28);
+        outline-offset: 2px;
+      }
+
+      .discover-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #ececef;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(24, 27, 34, 0.04);
+        cursor: pointer;
+        transition:
+          border-color 140ms ease,
+          box-shadow 140ms ease,
+          transform 140ms ease;
+      }
+
+      .discover-card:hover {
+        border-color: #d6dae2;
+        box-shadow: 0 8px 24px rgba(24, 27, 34, 0.08);
+        transform: translateY(-1px);
+      }
+
+      .discover-card-link {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .discover-preview {
+        position: relative;
+        height: 148px;
+        overflow: hidden;
+        border-bottom: 1px solid #f0f1f3;
+        background: #f7f8fa;
+      }
+
+      .insp-preview-radar {
+        background:
+          radial-gradient(circle at 50% 58%, rgba(255, 255, 255, 0.92) 0 34%, transparent 35%),
+          conic-gradient(from 210deg, #6ea8ff 0 72deg, #8b7dff 72deg 144deg, #67d4b8 144deg 216deg, #ffd56a 216deg 288deg, #ff8db7 288deg 360deg);
+      }
+
+      .insp-preview-map {
+        background: linear-gradient(180deg, #dff3ff 0%, #c8e8ff 100%);
+      }
+
+      .insp-preview-map::before {
+        content: "";
+        position: absolute;
+        inset: 18px 16px 24px;
+        border-radius: 12px;
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.2)),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 28px),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 28px);
+      }
+
+      .insp-preview-map::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 14px;
+        height: 14px;
+        border: 3px solid #fff;
+        border-radius: 999px 999px 999px 0;
+        background: #3b6fdc;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        box-shadow: 0 0 0 6px rgba(59, 111, 220, 0.18);
+      }
+
+      .insp-preview-board {
+        background: linear-gradient(180deg, #fff6df 0%, #ffe9b8 100%);
+      }
+
+      .insp-preview-board::before,
+      .insp-preview-board::after {
+        content: "";
+        position: absolute;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(24, 27, 34, 0.08);
+      }
+
+      .insp-preview-board::before {
+        left: 18px;
+        top: 22px;
+        width: 72px;
+        height: 56px;
+        background: #fff8b8;
+        transform: rotate(-6deg);
+      }
+
+      .insp-preview-board::after {
+        right: 22px;
+        top: 34px;
+        width: 84px;
+        height: 64px;
+        background: #ffd4ea;
+        transform: rotate(5deg);
+      }
+
+      .insp-preview-dash {
+        background: linear-gradient(180deg, #eef2ff 0%, #dfe7ff 100%);
+      }
+
+      .insp-preview-dash::before {
+        content: "";
+        position: absolute;
+        inset: 18px 16px 20px;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(24, 27, 34, 0.06);
+      }
+
+      .insp-preview-dash::after {
+        content: "";
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        top: 34px;
+        height: 8px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #6ea8ff 0 38%, #ececef 38% 100%);
+        box-shadow:
+          0 18px 0 -8px #ececef,
+          0 36px 0 -8px #ececef,
+          0 54px 0 -8px #ececef;
+      }
+
+      .insp-preview-flow {
+        background: linear-gradient(180deg, #ecfff6 0%, #d8f7ea 100%);
+      }
+
+      .insp-preview-flow::before {
+        content: "";
+        position: absolute;
+        left: 24px;
+        top: 34px;
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(24, 27, 34, 0.06);
+      }
+
+      .insp-preview-flow::after {
+        content: "";
+        position: absolute;
+        left: 92px;
+        top: 52px;
+        width: 120px;
+        height: 3px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #23c36b, #67d4b8);
+        box-shadow: 0 16px 0 #fff, 0 16px 0 0 #ececef;
+      }
+
+      .insp-preview-chart {
+        background: linear-gradient(180deg, #fff0f6 0%, #ffe3ef 100%);
+      }
+
+      .insp-preview-chart::before {
+        content: "";
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        bottom: 24px;
+        height: 72px;
+        border-radius: 8px 8px 0 0;
+        background:
+          linear-gradient(180deg, transparent 58%, rgba(255, 255, 255, 0.65) 58%),
+          linear-gradient(90deg, #ff8db7 0 18%, transparent 18% 36%, #8b7dff 36% 54%, transparent 54% 72%, #6ea8ff 72% 100%);
+        opacity: 0.95;
+      }
+
+      .insp-preview-doc {
+        background: linear-gradient(180deg, #f4f4f5 0%, #ececef 100%);
+      }
+
+      .insp-preview-doc::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 24px;
+        width: 112px;
+        height: 96px;
+        border-radius: 10px;
+        background: #fff;
+        transform: translateX(-50%);
+        box-shadow: 0 6px 18px rgba(24, 27, 34, 0.08);
+      }
+
+      .insp-preview-doc::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 40px;
+        width: 72px;
+        height: 6px;
+        border-radius: 999px;
+        background: #ececef;
+        transform: translateX(-50%);
+        box-shadow: 0 14px 0 #ececef, 0 28px 0 #ececef, 0 42px 0 #ececef;
+      }
+
+      .discover-preview-skill {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(180deg, #f7f8fa 0%, #eef0f4 100%);
+      }
+
+      .discover-preview-skill img {
+        width: 56px;
+        height: 56px;
+        border-radius: 999px;
+        object-fit: cover;
+        box-shadow: 0 4px 14px rgba(24, 27, 34, 0.08);
+      }
+
+      .discover-preview-skill .skill-preview-fallback {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 999px;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 750;
+        box-shadow: 0 4px 14px rgba(24, 27, 34, 0.1);
+      }
+
+      .discover-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px 14px 12px;
+      }
+
+      .discover-title-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .discover-title-row strong {
+        min-width: 0;
+        color: #202226;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .discover-format {
+        flex: 0 0 auto;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #f4f4f5;
+        color: #8a9099;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 22px;
+      }
+
+      .discover-desc {
+        margin: 0;
+        color: #8a9099;
+        font-size: 13px;
+        font-weight: 520;
+        line-height: 1.45;
+      }
+
+      .discover-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 2px;
+      }
+
+      .discover-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #f4f4f5;
+        color: #747982;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .discover-heart {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #b0b5bd;
+        cursor: pointer;
+      }
+
+      .discover-heart:hover { background: #f7f7f8; color: #f04c93; }
+
+      .discover-heart.active {
+        color: #f04c93;
+      }
+
+      .discover-heart:focus-visible {
+        outline: 2px solid rgba(79, 111, 202, 0.28);
+        outline-offset: 2px;
+      }
+
+      .library-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .library-card {
+        position: relative;
+        display: flex;
+        min-height: 184px;
+        min-width: 0;
+        overflow: hidden;
+        align-items: flex-end;
+        border: 0;
+        border-radius: 12px;
+        background:
+          linear-gradient(180deg, rgba(12, 14, 18, 0.05) 0%, rgba(12, 14, 18, 0.2) 38%, rgba(12, 14, 18, 0.78) 100%),
+          var(--cover);
+        background-position: center;
+        background-size: cover;
+        color: #fff;
+      }
+
+      .library-body {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        gap: 8px;
+        width: 100%;
+        padding: 18px 18px 16px;
+      }
+
+      .library-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .library-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.58);
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.46);
+        color: #fff;
+        flex: 0 0 32px;
+        backdrop-filter: blur(8px);
+      }
+
+      .library-name strong {
+        min-width: 0;
+        overflow: hidden;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 13px;
+        font-weight: 560;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .library-card h3 {
+        margin: 0;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 560;
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+      }
+
+      .library-body p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.35;
+      }
+
+      .library-globe {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #272a31;
+      }
+
+      body.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+      }
+
+      body.sidebar-collapsed .brand-bar {
+        justify-content: center;
+        padding: 14px 10px 10px;
+      }
+
+      body.sidebar-collapsed .brand,
+      body.sidebar-collapsed .brand-name,
+      body.sidebar-collapsed .brand-logo,
+      body.sidebar-collapsed .nav-label,
+      body.sidebar-collapsed .count-badge,
+      body.sidebar-collapsed .group-title,
+      body.sidebar-collapsed .group-title-row .icon-button,
+      body.sidebar-collapsed .account-copy,
+      body.sidebar-collapsed .account-menu {
+        display: none;
+      }
+
+      body.sidebar-collapsed .collapse-mark { display: none; }
+      body.sidebar-collapsed #sidebarToggle svg { display: none; }
+      body.sidebar-collapsed #sidebarToggle .toggle-logo { display: block; }
+
+      body.sidebar-collapsed #sidebarToggle:hover .toggle-logo,
+      body.sidebar-collapsed #sidebarToggle:focus-visible .toggle-logo {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle:hover svg,
+      body.sidebar-collapsed #sidebarToggle:focus-visible svg,
+      body.sidebar-collapsed #sidebarToggle:hover .expand-mark,
+      body.sidebar-collapsed #sidebarToggle:focus-visible .expand-mark {
+        display: block;
+      }
+
+      body.sidebar-collapsed .quick-actions {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 8px 10px 12px;
+      }
+
+      body.sidebar-collapsed .quick-action {
+        min-height: 40px;
+        border-radius: 10px;
+      }
+
+      body.sidebar-collapsed .left-scroll {
+        padding: 8px 8px 14px;
+      }
+
+      body.sidebar-collapsed .group {
+        margin-top: 12px;
+        padding-top: 12px;
+      }
+
+      body.sidebar-collapsed .group-title-row {
+        display: block;
+        height: 0;
+        padding: 0;
+      }
+
+      body.sidebar-collapsed .nav-item {
+        justify-content: center;
+        gap: 0;
+        min-height: 40px;
+        padding: 0;
+      }
+
+      body.sidebar-collapsed .recents-group { display: none; }
+      body.sidebar-collapsed .left-footer { padding: 10px 8px; }
+
+      body.sidebar-collapsed .account-button {
+        justify-content: center;
+        min-height: 40px;
+        padding: 4px;
+      }
+
+      @media (max-width: 1380px) {
+        .library-grid,
+        .discover-browse-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 1180px) {
+        .ym-hero-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .library-types {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 980px) {
+        .library-types {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 860px) {
+        .ym-wrap {
+          width: min(100% - 40px, 720px);
+        }
+
+        .ym-topbar {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ym-title-row,
+        .ym-actions {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .ym-search {
+          width: 100%;
+        }
+
+        .ym-hero-grid,
+        .library-types,
+        .library-grid,
+        .discover-browse-grid,
+        .topic-head,
+        .related-row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .list-head {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .topic-head {
+          display: grid;
+        }
+      }
+
+      @media (max-width: 700px) {
+        html,
+        body {
+          overflow: auto;
+        }
+
+        .shell {
+          display: block;
+          height: auto;
+          min-height: 100vh;
+          overflow: visible;
+        }
+
+        .left {
+          display: none;
+        }
+
+        .center {
+          min-height: 100vh;
+          overflow: visible;
+        }
+
+        .ym-wrap {
+          width: calc(100% - 32px);
+          padding: 24px 0 56px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="left" data-shared-left></aside>
+
+      <main class="center">
+        <div class="ym-wrap">
+          <header class="ym-topbar">
+            <div class="ym-title-row">
+              <div class="ym-title-stack">
+                <h1 id="discoverPageTitle">Discover</h1>
+                <p class="ym-subtitle" id="discoverPageSubtitle" hidden>Common workflows distilled into reusable task starting points.</p>
+              </div>
+              <nav class="ym-tabs" aria-label="Discover sections">
+                <button class="ym-tab active" type="button" data-discover-tab="library" aria-pressed="true">
+                  <span class="ym-tab-symbol">☰</span>
+                  Library
+                </button>
+                <button class="ym-tab" type="button" data-discover-tab="inspiration" aria-pressed="false">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18h6M10 22h4" stroke-linecap="round" /><path d="M8.6 14.2a6 6 0 1 1 6.8 0c-.8.5-1.2 1.2-1.4 2H10c-.2-.8-.6-1.5-1.4-2Z" stroke-linecap="round" stroke-linejoin="round" /><path d="M12 7.5v3.2l2 1.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  Inspiration
+                </button>
+                <button class="ym-tab" type="button" data-discover-tab="skills" aria-pressed="false">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="7" width="14" height="12" rx="2" /><path d="M9 7V5h6v2M8 12h8M8 16h5" stroke-linecap="round" /></svg>
+                  Skills
+                </button>
+              </nav>
+            </div>
+            <div class="ym-actions-stack">
+            <div class="ym-actions" id="discoverLibraryActions">
+              <div class="ym-search">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" stroke-linecap="round" /></svg>
+                Search Libraries
+              </div>
+              <button class="ym-settings" type="button" aria-label="Discover settings">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 0 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a1.9 1.9 0 0 1-3.8 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a1.9 1.9 0 0 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a1.9 1.9 0 0 1 0-3.8h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a1.9 1.9 0 0 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a1.9 1.9 0 0 1 3.8 0v.2a1.6 1.6 0 0 0 1 1.5h.1a1.6 1.6 0 0 0 1.8-.3l.1-.1a1.9 1.9 0 0 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a1.9 1.9 0 0 1 0 3.8h-.2a1.6 1.6 0 0 0-1.5 1Z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="ym-actions" id="discoverInspirationActions" hidden>
+              <button class="ym-favorites" type="button" id="inspFavoritesToggle" aria-pressed="false">
+                My Favorites
+                <span class="ym-favorites-badge" id="inspFavoritesCount">0</span>
+              </button>
+              <label class="ym-search" for="inspSearchInput">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" stroke-linecap="round" /></svg>
+                <input id="inspSearchInput" type="search" placeholder="Search Inspiration" style="border:0;background:transparent;color:inherit;font:inherit;width:100%;outline:none;" />
+              </label>
+            </div>
+            <div class="ym-actions" id="discoverSkillsActions" hidden>
+              <button class="ym-favorites" type="button" id="skillsFavoritesToggle" aria-pressed="false">
+                My Skills
+                <span class="ym-favorites-badge" id="skillsFavoritesCount">0</span>
+              </button>
+              <label class="ym-search" for="skillsSearchInput">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" stroke-linecap="round" /></svg>
+                <input id="skillsSearchInput" type="search" placeholder="Search skills..." style="border:0;background:transparent;color:inherit;font:inherit;width:100%;outline:none;" />
+              </label>
+            </div>
+            </div>
+          </header>
+
+          <div id="discoverLibraryView" class="discover-view">
+          <section class="ym-hero-grid">
+            <div>
+              <article class="ym-card topic-card" aria-live="polite">
+                <div class="topic-head">
+                  <div class="topic-copy">
+                    <h2 id="topicTitle">AI Medical Research</h2>
+                    <p id="topicDescription">Clinical trials, cell atlases, and review methods as reusable research context.</p>
+                  </div>
+                </div>
+                <div class="related-heading" id="relatedHeading">Libraries (3)</div>
+                <div class="related-row" id="relatedLibraries">
+                  <article class="related-card" style="--accent:#3b6fdc;--tint:#edf3ff;">
+                    <div class="related-meta"><span class="related-icon">M</span><span>42 sources</span></div>
+                    <strong>AI Medical Briefs</strong>
+                    <p>Clinical AI, imaging papers, and evaluation methods.</p>
+                  </article>
+                  <article class="related-card" style="--accent:#179c70;--tint:#eaf8f2;">
+                    <div class="related-meta"><span class="related-icon">A</span><span>31 sources</span></div>
+                    <strong>Lung Cell Atlas</strong>
+                    <p>Single-cell atlases, tissue notes, and key papers.</p>
+                  </article>
+                  <article class="related-card" style="--accent:#8c5cff;--tint:#f1edff;">
+                    <div class="related-meta"><span class="related-icon">R</span><span>19 sources</span></div>
+                    <strong>Review Checklist</strong>
+                    <p>Search strings, screening rules, and evidence grading.</p>
+                  </article>
+                </div>
+                <div class="topic-dots" id="topicDots" aria-label="Topic slides"></div>
+                <div class="topic-visual" id="topicVisual" aria-hidden="true"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="library-types" aria-label="Library categories">
+            <button class="type-card active" type="button" data-category="featured" style="--accent:#2f73ff;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 19V5h14v14H5ZM8 8h8M8 12h8M8 16h5" stroke-linecap="round" /></svg>
+                精选
+              </div>
+              <span>精选的知识库</span>
+            </button>
+            <button class="type-card" type="button" data-category="technology" style="--accent:#f2a10f;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 19 19 5M8 5h11v11M5 16l3 3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                Technology
+              </div>
+              <span>AI and engineering</span>
+            </button>
+            <button class="type-card" type="button" data-category="education" style="--accent:#23c36b;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="5" width="16" height="14" rx="2" /><path d="m7 15 3-3 2 2 3-4 2 3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                Education
+              </div>
+              <span>Learning and research</span>
+            </button>
+            <button class="type-card" type="button" data-category="work" style="--accent:#8c5cff;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="4" width="14" height="12" rx="2" /><path d="M12 16v4M9 20h6M9 8h6" stroke-linecap="round" /></svg>
+                Work
+              </div>
+              <span>Productivity and ops</span>
+            </button>
+            <button class="type-card" type="button" data-category="finance" style="--accent:#52d8cc;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="6" width="16" height="12" rx="2" /><path d="m10 9 5 3-5 3V9Z" stroke-linejoin="round" /></svg>
+                Finance
+              </div>
+              <span>Markets and assets</span>
+            </button>
+            <button class="type-card" type="button" data-category="industry" style="--accent:#f04c93;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M4 9h16M8 13h4" stroke-linecap="round" /></svg>
+                Industry
+              </div>
+              <span>Companies and chains</span>
+            </button>
+            <button class="type-card" type="button" data-category="health" style="--accent:#17a66a;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s7-4.4 7-10.4A4.6 4.6 0 0 0 12 6a4.6 4.6 0 0 0-7 4.6C5 16.6 12 21 12 21Z" /><path d="M9 12h6M12 9v6" stroke-linecap="round" /></svg>
+                Health
+              </div>
+              <span>Medicine and wellness</span>
+            </button>
+            <button class="type-card" type="button" data-category="legal" style="--accent:#7864d8;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 4v16M6 7h12M8 7l-3 6h6L8 7ZM16 7l-3 6h6l-3-6Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                Legal
+              </div>
+              <span>Rules and cases</span>
+            </button>
+            <button class="type-card" type="button" data-category="humanities" style="--accent:#b9752d;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 19V6.8A2.8 2.8 0 0 1 7.8 4H19v15H7.8A2.8 2.8 0 0 1 5 16.2" /><path d="M8 8h7M8 12h8" stroke-linecap="round" /></svg>
+                Humanities
+              </div>
+              <span>History and culture</span>
+            </button>
+            <button class="type-card" type="button" data-category="life" style="--accent:#dd6b42;">
+              <div class="type-head">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 11.5 12 5l8 6.5V20H6v-8.5" /><path d="M10 20v-6h4v6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                Life
+              </div>
+              <span>Lifestyle</span>
+            </button>
+          </section>
+
+          <section id="libraryList">
+            <div class="list-head">
+              <h2 class="editor-title" id="libraryListTitle">Featured Libraries</h2>
+              <div class="list-tools" aria-label="Library list tools">
+                <div class="sort-tabs" aria-label="Sort libraries">
+                  <button class="sort-tab active" type="button" aria-pressed="true">精选的</button>
+                  <button class="sort-tab" type="button" aria-pressed="false">Latest</button>
+                  <button class="sort-tab" type="button" aria-pressed="false">Popular</button>
+                </div>
+              </div>
+            </div>
+            <div class="library-grid" id="libraryGrid">
+              <article class="library-card" style="--cover:url('./images/clinical-trial.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">M</span>
+                    <strong>Medical research</strong>
+                  </div>
+                  <h3>AI Medical Research Briefs</h3>
+                  <p>Jul 12, 2026 · 42 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/lung-atlas.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">A</span>
+                    <strong>Atlas library</strong>
+                  </div>
+                  <h3>Lung Cell Atlas</h3>
+                  <p>Jun 21, 2026 · 31 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/grant-proposal.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">G</span>
+                    <strong>Grant writing</strong>
+                  </div>
+                  <h3>Grant Proposal Library</h3>
+                  <p>May 8, 2026 · 28 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/spatial-transcriptomics.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">S</span>
+                    <strong>Spatial biology</strong>
+                  </div>
+                  <h3>Spatial Transcriptomics Workflow</h3>
+                  <p>Apr 18, 2026 · 36 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/single-cell-atlas.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">C</span>
+                    <strong>Single-cell notes</strong>
+                  </div>
+                  <h3>Single-cell Analysis Primer</h3>
+                  <p>Mar 30, 2026 · 24 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/systematic-review.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">R</span>
+                    <strong>Review methods</strong>
+                  </div>
+                  <h3>Systematic Review Checklist</h3>
+                  <p>Feb 16, 2026 · 19 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/figure-generation.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">V</span>
+                    <strong>Visual science</strong>
+                  </div>
+                  <h3>Publication Figure References</h3>
+                  <p>Jan 24, 2026 · 33 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/publication-figures.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">P</span>
+                    <strong>Publication kit</strong>
+                  </div>
+                  <h3>High-quality Paper Figure Kit</h3>
+                  <p>Dec 4, 2025 · 27 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/spatial-workflow.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">W</span>
+                    <strong>Workflow library</strong>
+                  </div>
+                  <h3>Spatial Research Workflow</h3>
+                  <p>Nov 18, 2025 · 30 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/seurat-scanpy.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">B</span>
+                    <strong>Bioinformatics</strong>
+                  </div>
+                  <h3>Seurat and Scanpy Notes</h3>
+                  <p>Oct 9, 2025 · 25 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/methods-section.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">D</span>
+                    <strong>Methods desk</strong>
+                  </div>
+                  <h3>Research Methods Desk</h3>
+                  <p>Sep 27, 2025 · 22 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/card-backgrounds.png');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">I</span>
+                    <strong>Industry signal</strong>
+                  </div>
+                  <h3>Market Intelligence Board</h3>
+                  <p>Aug 15, 2025 · 44 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/clinical-trial.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">T</span>
+                    <strong>Trial ops</strong>
+                  </div>
+                  <h3>Clinical Trial Operations</h3>
+                  <p>Jul 2, 2025 · 37 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/grant-proposal.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">F</span>
+                    <strong>Funding tracker</strong>
+                  </div>
+                  <h3>Funding Opportunity Radar</h3>
+                  <p>Jun 13, 2025 · 18 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/lung-atlas.jpg');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">H</span>
+                    <strong>Health library</strong>
+                  </div>
+                  <h3>Respiratory Disease Atlas</h3>
+                  <p>May 24, 2025 · 29 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+
+              <article class="library-card" style="--cover:url('./images/cards-new.png');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">L</span>
+                    <strong>Learning stack</strong>
+                  </div>
+                  <h3>Personal Learning System</h3>
+                  <p>Apr 6, 2025 · 32 sources</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+            </div>
+          </section>
+          </div>
+
+          <div id="discoverInspirationView" class="discover-view" hidden>
+            <section class="discover-browse" aria-label="Inspiration">
+              <div class="discover-browse-filters" id="inspirationFilters" aria-label="Inspiration categories"></div>
+              <div class="discover-browse-grid" id="inspirationGrid"></div>
+            </section>
+          </div>
+
+          <div id="discoverSkillsView" class="discover-view" hidden>
+            <section class="discover-browse" aria-label="Skills">
+              <div class="discover-browse-filters" id="skillsFilters" aria-label="Skill categories"></div>
+              <div class="discover-browse-meta" id="skillsMetaRow">
+                <span class="discover-browse-count" id="skillsResultCount">18,752 skills found (307ms)</span>
+                <div class="discover-browse-tags" id="skillsActiveTags"></div>
+              </div>
+              <div class="discover-browse-grid" id="skillsGrid"></div>
+              <nav class="discover-browse-pagination" id="skillsPagination" aria-label="Skills pages"></nav>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="shared-layout.js"></script>
+    <script>
+      const topicSlides = [
+        {
+          title: "AI Medical Research",
+          description:
+            "Clinical trials, cell atlases, and review methods as reusable research context.",
+          theme: {
+            bgA: "#f7fbff",
+            bgB: "#eef5ff",
+            glow: "rgba(72, 116, 214, 0.15)",
+            accent: "#3b6fdc",
+            icon: `
+              <svg viewBox="0 0 96 96" role="presentation">
+                <rect class="soft-fill" x="18" y="18" width="60" height="60" rx="20"></rect>
+                <path class="line" d="M48 28v40M28 48h40"></path>
+                <path class="line" d="M33 31c9 7 21 7 30 0M33 65c9-7 21-7 30 0"></path>
+                <circle class="mid-fill" cx="29" cy="29" r="5"></circle>
+                <circle class="mid-fill" cx="67" cy="67" r="5"></circle>
+              </svg>
+            `
+          },
+          libraries: [
+            ["M", "42 sources", "AI Medical Briefs", "Clinical AI, imaging papers, and evaluation methods.", "#3b6fdc", "#edf3ff"],
+            ["A", "31 sources", "Lung Cell Atlas", "Single-cell atlases, tissue notes, and key papers.", "#179c70", "#eaf8f2"],
+            ["R", "19 sources", "Review Checklist", "Search strings, screening rules, and evidence grading.", "#8c5cff", "#f1edff"]
+          ]
+        },
+        {
+          title: "Industry and Market Signals",
+          description:
+            "Company research, macro indicators, and market views as one living decision context.",
+          theme: {
+            bgA: "#fffaf5",
+            bgB: "#fff0df",
+            glow: "rgba(197, 111, 43, 0.17)",
+            accent: "#c56f2b",
+            icon: `
+              <svg viewBox="0 0 96 96" role="presentation">
+                <rect class="soft-fill" x="18" y="20" width="60" height="56" rx="18"></rect>
+                <path class="line" d="M25 67h48"></path>
+                <path class="line" d="M31 57V45M45 57V34M59 57V41M73 57V28"></path>
+                <path class="line" d="M27 39c9 5 18 2 26-5 7-6 14-7 21-2"></path>
+                <circle class="mid-fill" cx="73" cy="28" r="5"></circle>
+              </svg>
+            `
+          },
+          libraries: [
+            ["F", "38 sources", "Global Market Signals", "Rates, inflation, asset prices, and policy events.", "#c56f2b", "#fff2e7"],
+            ["I", "26 sources", "Industry Chain Map", "Key companies, upstream links, and turning points.", "#3b6fdc", "#edf3ff"],
+            ["E", "24 sources", "Earnings Watch", "Reports, call notes, and valuation signals.", "#179c70", "#eaf8f2"]
+          ]
+        },
+        {
+          title: "Learning and Personal Growth",
+          description:
+            "Learning methods and work practices packaged into installable, living libraries.",
+          theme: {
+            bgA: "#fbf8ff",
+            bgB: "#f0edff",
+            glow: "rgba(140, 92, 255, 0.15)",
+            accent: "#8c5cff",
+            icon: `
+              <svg viewBox="0 0 96 96" role="presentation">
+                <path class="soft-fill" d="M24 25h18c6 0 9 3 9 9v35H32c-5 0-8-3-8-8V25Z"></path>
+                <path class="soft-fill" d="M51 34c0-6 3-9 9-9h12v36c0 5-3 8-8 8H51V34Z"></path>
+                <path class="line" d="M26 26h17c5 0 8 3 8 8v37c-2-3-5-4-9-4H26V26Z"></path>
+                <path class="line" d="M51 34c0-5 3-8 8-8h11v41H59c-4 0-7 1-8 4V34Z"></path>
+                <path class="line" d="M32 39h12M32 50h11M58 39h7M58 50h7"></path>
+              </svg>
+            `
+          },
+          libraries: [
+            ["L", "34 sources", "Learning Science Library", "Study strategies, memory research, and course design.", "#8c5cff", "#f1edff"],
+            ["W", "29 sources", "Workplace Writing Templates", "Briefs, retrospectives, memos, and long-form structures.", "#f04c93", "#fff0f6"],
+            ["H", "21 sources", "Humanities Reading Path", "History, philosophy, social observation, and classics.", "#b9752d", "#fff5e9"]
+          ]
+        }
+      ];
+
+      const topicTitle = document.getElementById("topicTitle");
+      const topicDescription = document.getElementById("topicDescription");
+      const relatedHeading = document.getElementById("relatedHeading");
+      const relatedLibraries = document.getElementById("relatedLibraries");
+      const topicDots = document.getElementById("topicDots");
+      const topicVisual = document.getElementById("topicVisual");
+      const topicCard = document.querySelector(".topic-card");
+      let topicIndex = 0;
+
+      function renderTopic(index) {
+        const slide = topicSlides[index];
+        topicCard.style.setProperty("--topic-bg-a", slide.theme.bgA);
+        topicCard.style.setProperty("--topic-bg-b", slide.theme.bgB);
+        topicCard.style.setProperty("--topic-glow", slide.theme.glow);
+        topicCard.style.setProperty("--topic-accent", slide.theme.accent);
+        topicVisual.innerHTML = slide.theme.icon;
+        topicTitle.textContent = slide.title;
+        topicDescription.textContent = slide.description;
+        relatedHeading.textContent = `Libraries (${slide.libraries.length})`;
+        relatedLibraries.innerHTML = slide.libraries
+          .map(
+            ([icon, meta, title, copy, accent, tint]) => `
+              <article class="related-card" style="--accent:${accent};--tint:${tint};">
+                <div class="related-meta"><span class="related-icon">${icon}</span><span>${meta}</span></div>
+                <strong>${title}</strong>
+                <p>${copy}</p>
+              </article>
+            `
+          )
+          .join("");
+        [...topicDots.children].forEach((dot, dotIndex) => {
+          dot.classList.toggle("active", dotIndex === index);
+          dot.setAttribute("aria-pressed", String(dotIndex === index));
+        });
+      }
+
+      topicSlides.forEach((_, index) => {
+        const dot = document.createElement("button");
+        dot.className = `topic-dot${index === 0 ? " active" : ""}`;
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Show topic ${index + 1}`);
+        dot.setAttribute("aria-pressed", String(index === 0));
+        dot.addEventListener("click", () => {
+          topicIndex = index;
+          renderTopic(topicIndex);
+        });
+        topicDots.appendChild(dot);
+      });
+
+      renderTopic(topicIndex);
+
+      window.setInterval(() => {
+        topicIndex = (topicIndex + 1) % topicSlides.length;
+        renderTopic(topicIndex);
+      }, 4500);
+
+      const librarySets = {
+        featured: {
+          title: "Featured Libraries",
+          items: [
+            ["app_demo/public/images/clinical-trial.jpg", "M", "Medical research", "AI Medical Research Briefs", "Jul 12, 2026 · 42 sources"],
+            ["app_demo/public/images/lung-atlas.jpg", "A", "Atlas library", "Lung Cell Atlas", "Jun 21, 2026 · 31 sources"],
+            ["app_demo/public/images/grant-proposal.jpg", "G", "Grant writing", "Grant Proposal Library", "May 8, 2026 · 28 sources"],
+            ["app_demo/public/images/spatial-transcriptomics.jpg", "S", "Spatial biology", "Spatial Transcriptomics Workflow", "Apr 18, 2026 · 36 sources"],
+            ["app_demo/public/images/single-cell-atlas.jpg", "C", "Single-cell notes", "Single-cell Analysis Primer", "Mar 30, 2026 · 24 sources"],
+            ["app_demo/public/images/systematic-review.jpg", "R", "Review methods", "Systematic Review Checklist", "Feb 16, 2026 · 19 sources"],
+            ["app_demo/public/images/figure-generation.jpg", "V", "Visual science", "Publication Figure References", "Jan 24, 2026 · 33 sources"],
+            ["app_demo/public/images/publication-figures.jpg", "P", "Publication kit", "High-quality Paper Figure Kit", "Dec 4, 2025 · 27 sources"],
+            ["app_demo/public/images/spatial-workflow.jpg", "W", "Workflow library", "Spatial Research Workflow", "Nov 18, 2025 · 30 sources"],
+            ["app_demo/public/images/seurat-scanpy.jpg", "B", "Bioinformatics", "Seurat and Scanpy Notes", "Oct 9, 2025 · 25 sources"],
+            ["app_demo/public/images/methods-section.jpg", "D", "Methods desk", "Research Methods Desk", "Sep 27, 2025 · 22 sources"],
+            ["app_demo/public/images/card-backgrounds.png", "I", "Industry signal", "Market Intelligence Board", "Aug 15, 2025 · 44 sources"],
+            ["app_demo/public/images/clinical-trial.jpg", "T", "Trial ops", "Clinical Trial Operations", "Jul 2, 2025 · 37 sources"],
+            ["app_demo/public/images/grant-proposal.jpg", "F", "Funding tracker", "Funding Opportunity Radar", "Jun 13, 2025 · 18 sources"],
+            ["app_demo/public/images/lung-atlas.jpg", "H", "Health library", "Respiratory Disease Atlas", "May 24, 2025 · 29 sources"],
+            ["app_demo/public/images/cards-new.png", "L", "Learning stack", "Personal Learning System", "Apr 6, 2025 · 32 sources"]
+          ]
+        },
+        technology: {
+          title: "Technology Libraries",
+          items: [
+            ["app_demo/public/images/cards-new.png", "A", "AI engineering", "Agent Workflow Patterns", "Jul 8, 2026 · 39 sources"],
+            ["app_demo/public/images/card-backgrounds.png", "M", "Model notes", "Multimodal Model Briefs", "Jun 26, 2026 · 33 sources"],
+            ["app_demo/public/images/methods-section.jpg", "D", "Developer desk", "RAG Evaluation Toolkit", "May 18, 2026 · 27 sources"],
+            ["app_demo/public/images/seurat-scanpy.jpg", "P", "Python stack", "Data Pipeline Playbook", "Apr 9, 2026 · 24 sources"],
+            ["app_demo/public/images/figure-generation.jpg", "V", "Interface lab", "AI Product Interface Notes", "Mar 22, 2026 · 21 sources"],
+            ["app_demo/public/images/spatial-workflow.jpg", "S", "Systems", "Automation Architecture Map", "Feb 11, 2026 · 30 sources"]
+          ]
+        },
+        education: {
+          title: "Education Libraries",
+          items: [
+            ["app_demo/public/images/cards-new.png", "L", "Learning science", "Personal Learning System", "Apr 6, 2025 · 32 sources"],
+            ["app_demo/public/images/systematic-review.jpg", "R", "Research methods", "Academic Reading Workflow", "Jun 15, 2026 · 28 sources"],
+            ["app_demo/public/images/methods-section.jpg", "C", "Course design", "Curriculum Design Library", "May 3, 2026 · 23 sources"],
+            ["app_demo/public/images/publication-figures.jpg", "W", "Writing lab", "Essay and Thesis References", "Mar 28, 2026 · 26 sources"],
+            ["app_demo/public/images/grant-proposal.jpg", "G", "Graduate work", "Research Proposal Templates", "Feb 9, 2026 · 20 sources"],
+            ["app_demo/public/images/figure-generation.jpg", "V", "Visual notes", "Teaching Slide References", "Jan 18, 2026 · 18 sources"]
+          ]
+        },
+        work: {
+          title: "Work Libraries",
+          items: [
+            ["app_demo/public/images/methods-section.jpg", "O", "Ops system", "Weekly Operating Review", "Jul 4, 2026 · 35 sources"],
+            ["app_demo/public/images/cards-new.png", "P", "Product work", "Product Strategy Workspace", "Jun 9, 2026 · 31 sources"],
+            ["app_demo/public/images/card-backgrounds.png", "M", "Management", "Decision Memo Library", "May 21, 2026 · 29 sources"],
+            ["app_demo/public/images/publication-figures.jpg", "C", "Communication", "Executive Writing Templates", "Apr 10, 2026 · 22 sources"],
+            ["app_demo/public/images/spatial-workflow.jpg", "A", "Automation", "Team Automation Recipes", "Mar 19, 2026 · 25 sources"],
+            ["app_demo/public/images/grant-proposal.jpg", "R", "Roadmap", "Planning and Review Kit", "Feb 6, 2026 · 19 sources"]
+          ]
+        },
+        finance: {
+          title: "Finance Libraries",
+          items: [
+            ["app_demo/public/images/card-backgrounds.png", "M", "Market signal", "Global Market Signals", "Jul 10, 2026 · 38 sources"],
+            ["app_demo/public/images/cards-new.png", "E", "Earnings", "Earnings Call Watchlist", "Jun 18, 2026 · 26 sources"],
+            ["app_demo/public/images/methods-section.jpg", "R", "Risk desk", "Risk Research Notes", "May 24, 2026 · 24 sources"],
+            ["app_demo/public/images/figure-generation.jpg", "A", "Asset view", "Macro Asset Allocation Briefs", "Apr 28, 2026 · 32 sources"],
+            ["app_demo/public/images/grant-proposal.jpg", "F", "Funding", "Startup Financing Terms", "Mar 12, 2026 · 21 sources"],
+            ["app_demo/public/images/spatial-workflow.jpg", "D", "Data", "Economic Indicator Tracker", "Feb 2, 2026 · 29 sources"]
+          ]
+        },
+        industry: {
+          title: "Industry Libraries",
+          items: [
+            ["app_demo/public/images/card-backgrounds.png", "I", "Industry signal", "Market Intelligence Board", "Aug 15, 2025 · 44 sources"],
+            ["app_demo/public/images/spatial-workflow.jpg", "C", "Chain map", "Semiconductor Supply Chain", "Jul 1, 2026 · 36 sources"],
+            ["app_demo/public/images/cards-new.png", "E", "Enterprise", "AI Enterprise Adoption", "Jun 17, 2026 · 30 sources"],
+            ["app_demo/public/images/methods-section.jpg", "S", "Strategy", "Competitive Strategy Library", "May 5, 2026 · 23 sources"],
+            ["app_demo/public/images/grant-proposal.jpg", "B", "Biotech", "Biotech Market Landscape", "Apr 11, 2026 · 28 sources"],
+            ["app_demo/public/images/figure-generation.jpg", "R", "Retail", "Consumer Trend Radar", "Mar 9, 2026 · 20 sources"]
+          ]
+        },
+        health: {
+          title: "Health Libraries",
+          items: [
+            ["app_demo/public/images/clinical-trial.jpg", "T", "Trial ops", "Clinical Trial Operations", "Jul 2, 2025 · 37 sources"],
+            ["app_demo/public/images/lung-atlas.jpg", "H", "Health library", "Respiratory Disease Atlas", "May 24, 2025 · 29 sources"],
+            ["app_demo/public/images/single-cell-atlas.jpg", "C", "Cell atlas", "Single-cell Health Primer", "Jun 22, 2026 · 34 sources"],
+            ["app_demo/public/images/systematic-review.jpg", "E", "Evidence", "Evidence Review Checklist", "Apr 14, 2026 · 25 sources"],
+            ["app_demo/public/images/spatial-transcriptomics.jpg", "B", "Biology", "Spatial Biology Notes", "Mar 4, 2026 · 27 sources"],
+            ["app_demo/public/images/grant-proposal.jpg", "P", "Public health", "Population Health Briefs", "Feb 20, 2026 · 22 sources"]
+          ]
+        },
+        legal: {
+          title: "Legal Libraries",
+          items: [
+            ["app_demo/public/images/methods-section.jpg", "R", "Rules", "AI Regulation Tracker", "Jul 3, 2026 · 30 sources"],
+            ["app_demo/public/images/card-backgrounds.png", "C", "Cases", "Platform Policy Cases", "Jun 14, 2026 · 24 sources"],
+            ["app_demo/public/images/publication-figures.jpg", "P", "Privacy", "Privacy Compliance Notes", "May 17, 2026 · 28 sources"],
+            ["app_demo/public/images/cards-new.png", "T", "Terms", "Contract Clause Library", "Apr 25, 2026 · 21 sources"],
+            ["app_demo/public/images/systematic-review.jpg", "E", "Evidence", "Legal Research Workflow", "Mar 11, 2026 · 19 sources"],
+            ["app_demo/public/images/grant-proposal.jpg", "G", "Governance", "Company Governance Desk", "Feb 4, 2026 · 26 sources"]
+          ]
+        },
+        humanities: {
+          title: "Humanities Libraries",
+          items: [
+            ["app_demo/public/images/cards-new.png", "H", "History", "Modern History Reading Path", "Jul 9, 2026 · 32 sources"],
+            ["app_demo/public/images/publication-figures.jpg", "P", "Philosophy", "Philosophy Notes Library", "Jun 6, 2026 · 27 sources"],
+            ["app_demo/public/images/methods-section.jpg", "S", "Society", "Social Observation Desk", "May 12, 2026 · 25 sources"],
+            ["app_demo/public/images/card-backgrounds.png", "C", "Culture", "Cultural Trend Archive", "Apr 2, 2026 · 23 sources"],
+            ["app_demo/public/images/figure-generation.jpg", "A", "Art", "Art and Visual Culture", "Mar 16, 2026 · 20 sources"],
+            ["app_demo/public/images/systematic-review.jpg", "R", "Reading", "Long-form Reading Notes", "Feb 1, 2026 · 18 sources"]
+          ]
+        },
+        life: {
+          title: "Life Libraries",
+          items: [
+            ["app_demo/public/images/cards-new.png", "L", "Life system", "Personal Knowledge Routine", "Jul 7, 2026 · 26 sources"],
+            ["app_demo/public/images/methods-section.jpg", "H", "Habits", "Habit Design Library", "Jun 19, 2026 · 22 sources"],
+            ["app_demo/public/images/card-backgrounds.png", "T", "Travel", "City Planning Notes", "May 29, 2026 · 18 sources"],
+            ["app_demo/public/images/publication-figures.jpg", "F", "Family", "Family Archive System", "Apr 7, 2026 · 17 sources"],
+            ["app_demo/public/images/figure-generation.jpg", "C", "Creative", "Creative Reference Board", "Mar 25, 2026 · 24 sources"],
+            ["app_demo/public/images/grant-proposal.jpg", "M", "Mindful", "Wellbeing Reading List", "Feb 13, 2026 · 21 sources"]
+          ]
+        }
+      };
+
+      const libraryList = document.getElementById("libraryList");
+      const libraryListTitle = document.getElementById("libraryListTitle");
+      const libraryGrid = document.getElementById("libraryGrid");
+      const typeCards = document.querySelectorAll(".type-card");
+
+      function renderLibrarySet(category) {
+        const set = librarySets[category] || librarySets.featured;
+        libraryListTitle.textContent = set.title;
+        libraryGrid.innerHTML = set.items
+          .map(
+            ([cover, icon, meta, title, detail]) => `
+              <article class="library-card" style="--cover:url('${cover}');">
+                <div class="library-body">
+                  <div class="library-name">
+                    <span class="library-icon">${icon}</span>
+                    <strong>${meta}</strong>
+                  </div>
+                  <h3>${title}</h3>
+                  <p>${detail}</p>
+                </div>
+                <span class="library-globe">↗</span>
+              </article>
+            `
+          )
+          .join("");
+
+        typeCards.forEach((card) => {
+          const active = card.dataset.category === category;
+          card.classList.toggle("active", active);
+          card.setAttribute("aria-pressed", String(active));
+        });
+      }
+
+      typeCards.forEach((card) => {
+        card.setAttribute("aria-pressed", String(card.classList.contains("active")));
+        card.addEventListener("click", () => {
+          renderLibrarySet(card.dataset.category);
+        });
+      });
+
+      document.querySelectorAll(".sort-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".sort-tab").forEach((item) => {
+            const active = item === tab;
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-pressed", String(active));
+          });
+        });
+      });
+
+      const discoverTabs = document.querySelectorAll("[data-discover-tab]");
+      const discoverPageTitle = document.getElementById("discoverPageTitle");
+      const discoverPageSubtitle = document.getElementById("discoverPageSubtitle");
+      const discoverLibraryActions = document.getElementById("discoverLibraryActions");
+      const discoverInspirationActions = document.getElementById("discoverInspirationActions");
+      const discoverSkillsActions = document.getElementById("discoverSkillsActions");
+      const discoverLibraryView = document.getElementById("discoverLibraryView");
+      const discoverInspirationView = document.getElementById("discoverInspirationView");
+      const discoverSkillsView = document.getElementById("discoverSkillsView");
+
+      const inspirationCategories = [
+        { id: "all", label: "All" },
+        { id: "featured", label: "Featured" },
+        { id: "collaboration", label: "Collaboration" },
+        { id: "finance", label: "Investment & Finance" },
+        { id: "content", label: "Content Creation" },
+        { id: "data", label: "Data Analysis" },
+        { id: "productivity", label: "Productivity Tools" },
+        { id: "development", label: "Development Tools" },
+        { id: "knowledge", label: "Knowledge Base" }
+      ];
+
+      const inspirationItems = [
+        { id: "okr-radar", title: "Team OKR Radar Board", format: "HTML", desc: "Multi-dimensional OKR visualization with team progress and risk signals.", category: "featured", preview: "radar", official: true, favorite: true },
+        { id: "realtime-map", title: "Real-Time Research Map", format: "HTML", desc: "Live topic map for tracking papers, labs, and funding across regions.", category: "data", preview: "map", official: true },
+        { id: "sticky-board", title: "Research Idea Sticky Board", format: "HTML", desc: "Capture hypotheses, citations, and next steps on a shared canvas.", category: "collaboration", preview: "board", official: true },
+        { id: "evidence-dash", title: "Evidence Review Dashboard", format: "HTML", desc: "Screening pipeline with inclusion rules, notes, and export views.", category: "data", preview: "dash", official: true },
+        { id: "market-flow", title: "Market Signal Flow", format: "HTML", desc: "Connect macro events, earnings, and sector moves into one timeline.", category: "finance", preview: "flow", official: true },
+        { id: "writing-kit", title: "Publication Writing Kit", format: "HTML", desc: "Structured templates for abstracts, methods, and figure captions.", category: "content", preview: "doc", official: true },
+        { id: "lab-handoff", title: "Lab Handoff Workspace", format: "HTML", desc: "Pass experiments, protocols, and open questions between teammates.", category: "collaboration", preview: "flow", official: false },
+        { id: "portfolio-chart", title: "Portfolio Scenario Chart", format: "HTML", desc: "Compare allocation scenarios with stress tests and drawdown views.", category: "finance", preview: "chart", official: true },
+        { id: "grant-tracker", title: "Grant Deadline Tracker", format: "HTML", desc: "Track submissions, reviewers, and milestone reminders in one place.", category: "productivity", preview: "dash", official: false },
+        { id: "api-docs", title: "API Integration Starter", format: "HTML", desc: "Connector checklist with auth, schema mapping, and test prompts.", category: "development", preview: "doc", official: true },
+        { id: "kb-starter", title: "Knowledge Base Starter", format: "HTML", desc: "Bootstrap a library with sources, tags, and assistant-ready context.", category: "knowledge", preview: "doc", official: true },
+        { id: "weekly-review", title: "Weekly Research Review", format: "HTML", desc: "Summarize progress, blockers, and next-week priorities automatically.", category: "productivity", preview: "board", official: false }
+      ];
+
+      const inspirationFilters = document.getElementById("inspirationFilters");
+      const inspirationGrid = document.getElementById("inspirationGrid");
+      const inspSearchInput = document.getElementById("inspSearchInput");
+      const inspFavoritesToggle = document.getElementById("inspFavoritesToggle");
+      const inspFavoritesCount = document.getElementById("inspFavoritesCount");
+      let inspirationCategory = "all";
+      let inspirationFavoritesOnly = false;
+      let inspirationQuery = "";
+
+      const inspirationPreviewClass = {
+        radar: "insp-preview-radar",
+        map: "insp-preview-map",
+        board: "insp-preview-board",
+        dash: "insp-preview-dash",
+        flow: "insp-preview-flow",
+        chart: "insp-preview-chart",
+        doc: "insp-preview-doc"
+      };
+
+      function getInspirationFavorites() {
+        return inspirationItems.filter((item) => item.favorite);
+      }
+
+      function updateInspirationFavoritesCount() {
+        inspFavoritesCount.textContent = String(getInspirationFavorites().length);
+      }
+
+      function renderInspirationFilters() {
+        inspirationFilters.innerHTML = inspirationCategories
+          .map(
+            (category) => `
+              <button
+                class="discover-filter${category.id === inspirationCategory ? " active" : ""}"
+                type="button"
+                data-insp-category="${category.id}"
+                aria-pressed="${category.id === inspirationCategory}"
+              >${category.label}</button>
+            `
+          )
+          .join("");
+
+        inspirationFilters.querySelectorAll("[data-insp-category]").forEach((button) => {
+          button.addEventListener("click", () => {
+            inspirationCategory = button.dataset.inspCategory;
+            renderInspirationFilters();
+            renderInspirationGrid();
+          });
+        });
+      }
+
+      function renderInspirationGrid() {
+        const query = inspirationQuery.trim().toLowerCase();
+        const items = inspirationItems.filter((item) => {
+          const matchesCategory =
+            inspirationCategory === "all" || item.category === inspirationCategory;
+          const matchesFavorites = !inspirationFavoritesOnly || item.favorite;
+          const matchesQuery =
+            !query ||
+            item.title.toLowerCase().includes(query) ||
+            item.desc.toLowerCase().includes(query);
+          return matchesCategory && matchesFavorites && matchesQuery;
+        });
+
+        inspirationGrid.innerHTML = items
+          .map(
+            (item) => `
+              <article class="discover-card" data-insp-id="${item.id}">
+                <div class="discover-preview ${inspirationPreviewClass[item.preview] || "insp-preview-doc"}"></div>
+                <div class="discover-body">
+                  <div class="discover-title-row">
+                    <strong>${item.title}</strong>
+                    <span class="discover-format">${item.format}</span>
+                  </div>
+                  <p class="discover-desc">${item.desc}</p>
+                  <div class="discover-footer">
+                    <span class="discover-badge">${item.official ? "官方" : "社区"}</span>
+                    <button
+                      class="discover-heart${item.favorite ? " active" : ""}"
+                      type="button"
+                      data-insp-heart="${item.id}"
+                      aria-label="${item.favorite ? "Remove from favorites" : "Add to favorites"}"
+                      aria-pressed="${item.favorite}"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="${item.favorite ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7-4.35-7-10.2C5 7.1 7.1 5 9.8 5c1.6 0 3.1.8 4.2 2.1C15.1 5.8 16.6 5 18.2 5 20.9 5 23 7.1 23 10.3c0 5.85-7 10.2-7 10.2Z" stroke-linejoin="round" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `
+          )
+          .join("");
+
+        inspirationGrid.querySelectorAll("[data-insp-heart]").forEach((button) => {
+          button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const item = inspirationItems.find((entry) => entry.id === button.dataset.inspHeart);
+            if (!item) return;
+            item.favorite = !item.favorite;
+            button.classList.toggle("active", item.favorite);
+            button.setAttribute("aria-pressed", String(item.favorite));
+            button.setAttribute(
+              "aria-label",
+              item.favorite ? "Remove from favorites" : "Add to favorites"
+            );
+            button.querySelector("svg").setAttribute("fill", item.favorite ? "currentColor" : "none");
+            updateInspirationFavoritesCount();
+            if (inspirationFavoritesOnly) {
+              renderInspirationGrid();
+            }
+          });
+        });
+      }
+
+      function setDiscoverTab(tabName) {
+        discoverTabs.forEach((tab) => {
+          const active = tab.dataset.discoverTab === tabName;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-pressed", String(active));
+        });
+
+        discoverLibraryView.hidden = tabName !== "library";
+        discoverInspirationView.hidden = tabName !== "inspiration";
+        discoverSkillsView.hidden = tabName !== "skills";
+        discoverLibraryActions.hidden = tabName !== "library";
+        discoverInspirationActions.hidden = tabName !== "inspiration";
+        discoverSkillsActions.hidden = tabName !== "skills";
+
+        if (tabName === "inspiration") {
+          discoverPageTitle.textContent = "Inspiration";
+          discoverPageSubtitle.textContent =
+            "Common workflows distilled into reusable task starting points.";
+          discoverPageSubtitle.hidden = false;
+        } else if (tabName === "skills") {
+          discoverPageTitle.textContent = "Skills";
+          discoverPageSubtitle.textContent = "Installable agent skills for research, coding, writing, and workflow automation.";
+          discoverPageSubtitle.hidden = false;
+        } else {
+          discoverPageTitle.textContent = "Discover";
+          discoverPageSubtitle.hidden = true;
+        }
+      }
+
+      discoverTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          setDiscoverTab(tab.dataset.discoverTab);
+        });
+      });
+
+      inspSearchInput.addEventListener("input", () => {
+        inspirationQuery = inspSearchInput.value;
+        renderInspirationGrid();
+      });
+
+      inspFavoritesToggle.addEventListener("click", () => {
+        inspirationFavoritesOnly = !inspirationFavoritesOnly;
+        inspFavoritesToggle.setAttribute("aria-pressed", String(inspirationFavoritesOnly));
+        renderInspirationGrid();
+      });
+
+      renderInspirationFilters();
+      renderInspirationGrid();
+      updateInspirationFavoritesCount();
+
+      const skillsFilters = document.getElementById("skillsFilters");
+      const skillsGrid = document.getElementById("skillsGrid");
+      const skillsResultCount = document.getElementById("skillsResultCount");
+      const skillsActiveTags = document.getElementById("skillsActiveTags");
+      const skillsMetaRow = document.getElementById("skillsMetaRow");
+      const skillsPagination = document.getElementById("skillsPagination");
+      const skillsSearchInput = document.getElementById("skillsSearchInput");
+      const skillsFavoritesToggle = document.getElementById("skillsFavoritesToggle");
+      const skillsFavoritesCount = document.getElementById("skillsFavoritesCount");
+
+      const skillsCategories = [
+        { id: "all", label: "All" },
+        { id: "research", label: "Research" },
+        { id: "coding", label: "Coding" },
+        { id: "writing", label: "Writing" },
+        { id: "data", label: "Data & Analytics" },
+        { id: "design", label: "Design" },
+        { id: "planning", label: "Planning" },
+        { id: "communication", label: "Communication" },
+        { id: "productivity", label: "Productivity" },
+        { id: "devops", label: "DevOps" },
+        { id: "ai", label: "AI & ML" },
+        { id: "security", label: "Security" },
+        { id: "business", label: "Business" }
+      ];
+
+      const skillsCatalog = [
+        { id: "smithery-ai/cli", title: "smithery-ai/cli", namespace: "smithery-ai", stars: "508", installs: "3,535", verified: true, favorite: false, category: "productivity", avatar: "https://github.com/smithery-ai.png", desc: "Find, connect, and use MCP tools and skills via the Smithery CLI. Use when the user searches for new tools or skills, wants to discover integrations, connect to an MCP, install a skill, or wants to interact with an external service (email, Slack, Discord, GitHub, Jira, Notion, databases, cloud APIs, monitoring, etc.)." },
+        { id: "anthropics/frontend-design", title: "anthropics/frontend-design", namespace: "anthropics", stars: "63,077", installs: "582", verified: true, favorite: true, category: "design", avatar: "https://github.com/anthropics.png", desc: "Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks to build web components, pages, or applications. Generates creative, polished code that avoids generic AI aesthetics." },
+        { id: "anthropics/skill-creator", title: "anthropics/skill-creator", namespace: "anthropics", stars: "66,293", installs: "339", verified: true, favorite: false, category: "ai", avatar: "https://github.com/anthropics.png", desc: "Guide for creating effective skills. This skill should be used when users want to create a new skill (or update an existing skill) that extends Claude's capabilities with specialized knowledge, workflows, or tool integrations." },
+        { id: "anthropics/pdf", title: "anthropics/pdf", namespace: "anthropics", stars: "66,293", installs: "273", verified: true, favorite: false, category: "writing", avatar: "https://github.com/anthropics.png", desc: "Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating pages, adding watermarks, creating new PDFs, filling PDF forms, encrypting/decrypting PDFs, extracting images, and OCR on scanned PDFs to make them searchable." },
+        { id: "anthropics/pptx", title: "anthropics/pptx", namespace: "anthropics", stars: "66,293", installs: "218", verified: true, favorite: false, category: "writing", avatar: "https://github.com/anthropics.png", desc: "Use this skill any time a .pptx file is involved in any way — as input, output, or both. This includes creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from any .pptx file; editing, modifying, or updating existing presentations; combining or splitting slide files." },
+        { id: "anthropics/xlsx", title: "anthropics/xlsx", namespace: "anthropics", stars: "66,293", installs: "229", verified: true, favorite: false, category: "data", avatar: "https://github.com/anthropics.png", desc: "Use this skill any time a spreadsheet file is the primary input or output. Open, read, edit, or fix an existing .xlsx, .xlsm, .csv, or .tsv file; create a new spreadsheet from scratch; or convert between tabular file formats." },
+        { id: "anthropics/creating-financial-models", title: "anthropics/creating-financial-models", namespace: "anthropics", stars: "32,676", installs: "186", verified: true, favorite: false, category: "business", avatar: "https://github.com/anthropics.png", desc: "This skill provides an advanced financial modeling suite with DCF analysis, sensitivity testing, Monte Carlo simulations, and scenario planning for investment decisions." },
+        { id: "anthropics/docx", title: "anthropics/docx", namespace: "anthropics", stars: "66,293", installs: "212", verified: true, favorite: false, category: "writing", avatar: "https://github.com/anthropics.png", desc: "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx files). Triggers include any mention of Word doc, .docx, or requests to produce professional documents with formatting like tables of contents, headings, and page numbers." },
+        { id: "github/prd", title: "github/prd", namespace: "github", stars: "20,589", installs: "117", verified: true, favorite: false, category: "planning", avatar: "https://github.com/github.png", desc: "Generate high-quality Product Requirements Documents (PRDs) for software systems and AI-powered features. Includes executive summaries, user stories, technical specifications, and risk analysis." },
+        { id: "anthropics/canvas-design", title: "anthropics/canvas-design", namespace: "anthropics", stars: "66,293", installs: "151", verified: true, favorite: false, category: "design", avatar: "https://github.com/anthropics.png", desc: "Create beautiful visual art in .png and .pdf documents using design philosophy. Use this skill when the user asks to create a poster, piece of art, design, or other static piece." },
+        { id: "anthropics/webapp-testing", title: "anthropics/webapp-testing", namespace: "anthropics", stars: "66,293", installs: "131", verified: true, favorite: false, category: "coding", avatar: "https://github.com/anthropics.png", desc: "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs." },
+        { id: "github/web-design-reviewer", title: "github/web-design-reviewer", namespace: "github", stars: "20,589", installs: "174", verified: true, favorite: false, category: "design", avatar: "https://github.com/github.png", desc: "This skill enables visual inspection of websites running locally or remotely to identify and fix design issues. Triggers on requests like review website design, check the UI, fix the layout, find design problems." },
+        { id: "github/chrome-devtools", title: "github/chrome-devtools", namespace: "github", stars: "20,589", installs: "97", verified: true, favorite: false, category: "coding", avatar: "https://github.com/github.png", desc: "Expert-level browser automation, debugging, and performance analysis using Chrome DevTools MCP. Use for interacting with web pages, capturing screenshots, analyzing network traffic, and profiling performance." },
+        { id: "github/refactor", title: "github/refactor", namespace: "github", stars: "20,589", installs: "118", verified: true, favorite: false, category: "coding", avatar: "https://github.com/github.png", desc: "Surgical code refactoring to improve maintainability without changing behavior. Covers extracting functions, renaming variables, breaking down god functions, improving type safety, eliminating code smells, and applying design patterns." },
+        { id: "anthropics/analyzing-financial-statements", title: "anthropics/analyzing-financial-statements", namespace: "anthropics", stars: "32,676", installs: "123", verified: true, favorite: false, category: "business", avatar: "https://github.com/anthropics.png", desc: "This skill calculates key financial ratios and metrics from financial statement data for investment analysis." },
+        { id: "anthropics/skill-development", title: "anthropics/skill-development", namespace: "anthropics", stars: "65,489", installs: "105", verified: true, favorite: false, category: "ai", avatar: "https://github.com/anthropics.png", desc: "This skill should be used when the user wants to create a skill, add a skill to plugin, write a new skill, improve skill description, organize skill content, or needs guidance on skill structure and best practices." },
+        { id: "anthropics/interactive-dashboard-builder", title: "anthropics/interactive-dashboard-builder", namespace: "anthropics", stars: "6,647", installs: "196", verified: true, favorite: false, category: "data", avatar: "https://github.com/anthropics.png", desc: "Build self-contained interactive HTML dashboards with Chart.js, dropdown filters, and professional styling. Use when creating dashboards, building interactive reports, or generating shareable HTML files with charts and filters." },
+        { id: "github/excalidraw-diagram-generator", title: "github/excalidraw-diagram-generator", namespace: "github", stars: "20,589", installs: "122", verified: true, favorite: false, category: "design", avatar: "https://github.com/github.png", desc: "Generate Excalidraw diagrams from natural language descriptions. Use when asked to create a diagram, make a flowchart, visualize a process, draw a system architecture, or create a mind map." },
+        { id: "github/penpot-uiux-design", title: "github/penpot-uiux-design", namespace: "github", stars: "20,589", installs: "79", verified: true, favorite: false, category: "design", avatar: "https://github.com/github.png", desc: "Comprehensive guide for creating professional UI/UX designs in Penpot using MCP tools. Use when creating new UI/UX designs for web, mobile, or desktop applications, building design systems, or designing dashboards and landing pages." },
+        { id: "anthropics/web-artifacts-builder", title: "anthropics/web-artifacts-builder", namespace: "anthropics", stars: "66,293", installs: "115", verified: true, favorite: false, category: "coding", avatar: "https://github.com/anthropics.png", desc: "Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui)." },
+        { id: "openai/pdf", title: "openai/pdf", namespace: "openai", stars: "12,480", installs: "88", verified: true, favorite: false, category: "writing", avatar: "https://github.com/openai.png", desc: "Use when tasks involve reading, creating, or reviewing PDF files where rendering and layout matter; prefer visual checks by rendering pages and use Python tools such as reportlab and pdfplumber." }
+      ];
+
+      let skillsCategory = "all";
+      let skillsVerifiedOnly = false;
+      let skillsFavoritesOnly = false;
+      let skillsQuery = "";
+      let skillsPage = 1;
+      const skillsPageSize = 12;
+
+      function getSkillsCategoryLabel(categoryId) {
+        return skillsCategories.find((item) => item.id === categoryId)?.label || categoryId;
+      }
+
+      function getFilteredSkills() {
+        const query = skillsQuery.trim().toLowerCase();
+        return skillsCatalog.filter((skill) => {
+          const matchesCategory = skillsCategory === "all" || skill.category === skillsCategory;
+          const matchesVerified = !skillsVerifiedOnly || skill.verified;
+          const matchesFavorites = !skillsFavoritesOnly || skill.favorite;
+          const matchesQuery =
+            !query ||
+            skill.title.toLowerCase().includes(query) ||
+            skill.desc.toLowerCase().includes(query) ||
+            skill.namespace.toLowerCase().includes(query);
+          return matchesCategory && matchesVerified && matchesFavorites && matchesQuery;
+        });
+      }
+
+      function getSkillsFavorites() {
+        return skillsCatalog.filter((skill) => skill.favorite);
+      }
+
+      function updateSkillsFavoritesCount() {
+        skillsFavoritesCount.textContent = String(getSkillsFavorites().length);
+      }
+
+      function renderSkillsFilters() {
+        const pills = [
+          { type: "category", id: "all", label: "All" },
+          { type: "verified", id: "verified", label: "Verified" },
+          ...skillsCategories
+            .filter((category) => category.id !== "all")
+            .map((category) => ({
+              type: "category",
+              id: category.id,
+              label: category.label
+            }))
+        ];
+
+        skillsFilters.innerHTML = pills
+          .map((pill) => {
+            const active =
+              pill.type === "verified"
+                ? skillsVerifiedOnly
+                : skillsCategory === pill.id;
+            return `
+              <button
+                class="discover-filter${active ? " active" : ""}"
+                type="button"
+                data-skill-filter-type="${pill.type}"
+                data-skill-filter-id="${pill.id}"
+                aria-pressed="${active}"
+              >${pill.label}</button>
+            `;
+          })
+          .join("");
+
+        skillsFilters.querySelectorAll("[data-skill-filter-type]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (button.dataset.skillFilterType === "verified") {
+              skillsVerifiedOnly = !skillsVerifiedOnly;
+            } else {
+              skillsCategory = button.dataset.skillFilterId;
+            }
+            skillsPage = 1;
+            renderSkillsView();
+          });
+        });
+      }
+
+      function renderSkillsActiveTags() {
+        const tags = [];
+        if (skillsVerifiedOnly) tags.push({ key: "verified", label: "Verified" });
+        if (skillsFavoritesOnly) tags.push({ key: "favorites", label: "My Skills" });
+        if (skillsCategory !== "all") {
+          tags.push({ key: "category", label: getSkillsCategoryLabel(skillsCategory) });
+        }
+
+        skillsActiveTags.innerHTML = tags
+          .map(
+            (tag) => `
+              <button class="discover-tag" type="button" data-skill-tag="${tag.key}" aria-label="Remove ${tag.label}">
+                ${tag.label}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            `
+          )
+          .join("");
+
+        skillsActiveTags.hidden = tags.length === 0;
+
+        skillsActiveTags.querySelectorAll("[data-skill-tag]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (button.dataset.skillTag === "verified") skillsVerifiedOnly = false;
+            if (button.dataset.skillTag === "favorites") skillsFavoritesOnly = false;
+            if (button.dataset.skillTag === "category") skillsCategory = "all";
+            skillsPage = 1;
+            renderSkillsView();
+          });
+        });
+      }
+
+      function renderSkillsGrid(items) {
+        const avatarColors = {
+          "smithery-ai": "#3b6fdc",
+          anthropics: "#202226",
+          github: "#24292f",
+          openai: "#10a37f"
+        };
+        const pageItems = items.slice((skillsPage - 1) * skillsPageSize, skillsPage * skillsPageSize);
+
+        skillsGrid.innerHTML = pageItems
+          .map((skill) => {
+            const shortTitle = skill.title.includes("/")
+              ? skill.title.split("/").pop()
+              : skill.title;
+            const initial = skill.namespace.slice(0, 1).toUpperCase();
+            const avatarColor = avatarColors[skill.namespace] || "#525860";
+            const previewContent = skill.avatar
+              ? `<img src="${skill.avatar}" alt="" />`
+              : `<span class="skill-preview-fallback" style="background:${avatarColor}">${initial}</span>`;
+
+            return `
+              <article class="discover-card" data-skill-id="${skill.id}">
+                <a class="discover-card-link" href="https://smithery.ai/skills/${skill.id}" target="_blank" rel="noreferrer">
+                  <div class="discover-preview discover-preview-skill">${previewContent}</div>
+                  <div class="discover-body">
+                    <div class="discover-title-row">
+                      <strong>${shortTitle}</strong>
+                      <span class="discover-format">★ ${skill.stars}</span>
+                    </div>
+                    <p class="discover-desc">${skill.desc}</p>
+                    <div class="discover-footer">
+                      <span class="discover-badge">${skill.verified ? "Verified" : skill.namespace} · ${skill.installs}</span>
+                      <button
+                        class="discover-heart${skill.favorite ? " active" : ""}"
+                        type="button"
+                        data-skill-heart="${skill.id}"
+                        aria-label="${skill.favorite ? "Remove from favorites" : "Add to favorites"}"
+                        aria-pressed="${skill.favorite}"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="${skill.favorite ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7-4.35-7-10.2C5 7.1 7.1 5 9.8 5c1.6 0 3.1.8 4.2 2.1C15.1 5.8 16.6 5 18.2 5 20.9 5 23 7.1 23 10.3c0 5.85-7 10.2-7 10.2Z" stroke-linejoin="round" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+              </article>
+            `;
+          })
+          .join("");
+
+        skillsGrid.querySelectorAll("[data-skill-heart]").forEach((button) => {
+          button.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const skill = skillsCatalog.find((entry) => entry.id === button.dataset.skillHeart);
+            if (!skill) return;
+            skill.favorite = !skill.favorite;
+            button.classList.toggle("active", skill.favorite);
+            button.setAttribute("aria-pressed", String(skill.favorite));
+            button.setAttribute(
+              "aria-label",
+              skill.favorite ? "Remove from favorites" : "Add to favorites"
+            );
+            button.querySelector("svg").setAttribute("fill", skill.favorite ? "currentColor" : "none");
+            updateSkillsFavoritesCount();
+            if (skillsFavoritesOnly) {
+              renderSkillsView(false);
+            }
+          });
+        });
+      }
+
+      function renderSkillsPagination(totalItems) {
+        const totalPages = Math.max(1, Math.ceil(totalItems / skillsPageSize));
+        if (skillsPage > totalPages) skillsPage = totalPages;
+
+        const pages = [];
+        if (totalPages <= 7) {
+          for (let i = 1; i <= totalPages; i += 1) pages.push(i);
+        } else {
+          pages.push(1, 2, 3, "...", totalPages);
+        }
+
+        skillsPagination.innerHTML = `
+          <button class="discover-page-btn" type="button" data-skill-page="prev" ${skillsPage === 1 ? "disabled" : ""}>Previous</button>
+          ${pages
+            .map((page) =>
+              page === "..."
+                ? `<span class="discover-page-btn" style="pointer-events:none;">...</span>`
+                : `<button class="discover-page-btn${page === skillsPage ? " active" : ""}" type="button" data-skill-page="${page}">${page}</button>`
+            )
+            .join("")}
+          <button class="discover-page-btn" type="button" data-skill-page="next" ${skillsPage === totalPages ? "disabled" : ""}>Next</button>
+        `;
+
+        skillsPagination.hidden = totalPages <= 1;
+
+        skillsPagination.querySelectorAll("[data-skill-page]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (button.disabled) return;
+            if (button.dataset.skillPage === "prev") skillsPage -= 1;
+            else if (button.dataset.skillPage === "next") skillsPage += 1;
+            else skillsPage = Number(button.dataset.skillPage);
+            renderSkillsView(false);
+          });
+        });
+      }
+
+      function renderSkillsView(resetPage = true) {
+        if (resetPage) skillsPage = 1;
+        const started = performance.now();
+        const filtered = getFilteredSkills();
+        const elapsed = Math.max(1, Math.round(performance.now() - started));
+        const totalLabel =
+          skillsCategory === "all" && !skillsVerifiedOnly && !skillsFavoritesOnly && !skillsQuery
+            ? "18,752"
+            : String(filtered.length);
+
+        renderSkillsFilters();
+        renderSkillsActiveTags();
+        renderSkillsGrid(filtered);
+        renderSkillsPagination(filtered.length);
+        skillsResultCount.textContent = `${totalLabel} skills found (${elapsed}ms)`;
+      }
+
+      skillsSearchInput.addEventListener("input", () => {
+        skillsQuery = skillsSearchInput.value;
+        skillsPage = 1;
+        renderSkillsView(false);
+      });
+
+      skillsFavoritesToggle.addEventListener("click", () => {
+        skillsFavoritesOnly = !skillsFavoritesOnly;
+        skillsFavoritesToggle.setAttribute("aria-pressed", String(skillsFavoritesOnly));
+        skillsPage = 1;
+        renderSkillsView(false);
+      });
+
+      renderSkillsView();
+      updateSkillsFavoritesCount();
+
+    </script>
+  </body>
+</html>

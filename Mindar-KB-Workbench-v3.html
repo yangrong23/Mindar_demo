@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI CRO Workspace V3 - Mindar</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fbfbfc;
+        --panel: #ffffff;
+        --line: #e6e7ea;
+        --line-strong: #d9dce1;
+        --text: #17181c;
+        --muted: #7b808a;
+        --soft: #f1f2f4;
+        --hover: #eceef1;
+        --active: #e4e7ec;
+        --badge: #e7e9ed;
+        --blue: #3b6fdc;
+        --green: #179c70;
+        --orange: #c56f2b;
+        --pink: #c83b73;
+        --purple: #7c54c7;
+        --sidebar-width: 272px;
+        --sidebar-collapsed-width: 64px;
+        --shadow-sm: 0 1px 2px rgba(24, 27, 34, 0.06);
+        --shadow-md: 0 18px 44px rgba(24, 27, 34, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        margin: 0;
+        height: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          "SF Pro Display",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+
+      svg {
+        display: block;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      body.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+      }
+
+      .left {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .workbench {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+        padding: 0 22px 0 24px;
+        background: #fbfbfc;
+      }
+
+      .kb-identity {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .kb-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 13px;
+        background: var(--blue);
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(59, 111, 220, 0.18);
+      }
+
+      .kb-title-wrap {
+        min-width: 0;
+      }
+
+      .kb-title-line {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .kb-title-line h1 {
+        margin: 0;
+        overflow: hidden;
+        color: #202229;
+        font-size: 22px;
+        font-weight: 720;
+        letter-spacing: -0.025em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 9px;
+        border: 1px solid #e5e6ea;
+        border-radius: 999px;
+        background: #fff;
+        color: #4f5661;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .top-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .top-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 14px;
+        border: 1px solid #e5e6ea;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        color: #4f5661;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 680;
+        white-space: nowrap;
+        transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      .top-button:hover {
+        background: #fff;
+        border-color: #d5dae3;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.05);
+      }
+
+      .top-button:active {
+        transform: translateY(1px);
+      }
+
+      .top-button.primary {
+        border-color: var(--blue);
+        background: var(--blue);
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(59, 111, 220, 0.2);
+      }
+
+      .kb-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 340px) minmax(460px, 1fr) minmax(320px, 360px);
+        gap: 0;
+        min-height: 0;
+        padding: 0;
+        background: #fff;
+        overflow: hidden;
+      }
+
+      body.assistant-collapsed .kb-grid {
+        grid-template-columns: minmax(280px, 340px) minmax(520px, 1fr) 0;
+      }
+
+      body.assistant-collapsed .studio-panel {
+        display: none;
+      }
+
+      .panel {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .sources-panel,
+      .knowledge-panel {
+        border-right: 1px solid var(--line);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 54px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+
+      .library-panel-header {
+        padding: 14px 14px 12px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .library-panel-header .kb-identity {
+        gap: 10px;
+      }
+
+      .library-panel-header .kb-title-wrap {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .library-panel-header .kb-mark {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        box-shadow: 0 6px 14px rgba(24, 27, 34, 0.14);
+      }
+
+      .library-panel-header .kb-mark svg {
+        width: 19px;
+        height: 19px;
+      }
+
+      .library-panel-header .kb-title-line {
+        gap: 7px;
+        width: 100%;
+      }
+
+      .library-panel-header .kb-title-line h1 {
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+        letter-spacing: -0.015em;
+      }
+
+      .library-panel-header .status-pill {
+        flex: 0 0 auto;
+        height: 22px;
+        padding: 0 7px;
+        font-size: 11px;
+      }
+
+      .library-panel-header .top-actions {
+        margin-top: 12px;
+        gap: 8px;
+      }
+
+      .library-panel-header .top-button {
+        height: 32px;
+        flex: 1;
+        justify-content: center;
+        padding: 0 10px;
+        border-radius: 6px;
+        font-size: 12px;
+      }
+
+      .library-panel-header .live-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+        min-width: 0;
+      }
+
+      .library-panel-header .live-inline-label {
+        color: #6d7480;
+        font-size: 12px;
+        font-weight: 560;
+        white-space: nowrap;
+      }
+
+      .library-panel-header .live-inline.is-static .live-inline-label {
+        color: #7d838d;
+      }
+
+      .library-panel-header .live-inline-control {
+        position: relative;
+        width: 40px;
+        height: 24px;
+        border: 0;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: inset 0 0 0 1px rgba(18, 95, 50, 0.08);
+        cursor: pointer;
+        transition: background 160ms ease;
+      }
+
+      .library-panel-header .live-inline-control::after {
+        position: absolute;
+        top: 2px;
+        left: 18px;
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(24, 27, 34, 0.22);
+        content: "";
+        transition: left 160ms ease;
+      }
+
+      .library-panel-header .live-inline.is-static .live-inline-control {
+        background: #cfd4dc;
+        box-shadow: inset 0 0 0 1px rgba(88, 96, 108, 0.08);
+      }
+
+      .library-panel-header .live-inline.is-static .live-inline-control::after {
+        left: 2px;
+      }
+
+      .panel-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #2f333b;
+        font-size: 16px;
+        font-weight: 720;
+        letter-spacing: -0.015em;
+      }
+
+      .panel-title span {
+        color: #9a9faa;
+        font-weight: 620;
+      }
+
+      .panel-icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #626976;
+        cursor: pointer;
+      }
+
+      .panel-icon-button:hover {
+        background: var(--hover);
+      }
+
+      .source-body {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .sources-stack {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+      }
+
+      .stack-pane {
+        display: flex;
+        min-height: 0;
+        flex: 1 1 0;
+        flex-direction: column;
+        overflow: hidden;
+        border-top: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .stack-pane:first-child {
+        border-top: 0;
+      }
+
+      .stack-pane-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 46px;
+        padding: 0 12px 0 14px;
+        border-bottom: 1px solid rgba(230, 231, 234, 0.9);
+        background: linear-gradient(180deg, #fcfcfd 0%, #f8f9fb 100%);
+      }
+
+      .stack-pane-head .section-toggle {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+      }
+
+      .stack-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 10px;
+        border: 1px solid #dfe3ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #3a404a;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 680;
+        white-space: nowrap;
+        transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .stack-action:hover {
+        background: #f7f8fa;
+        border-color: #cfd5df;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.04);
+      }
+
+      .stack-pane.is-collapsed .stack-pane-body {
+        display: none;
+      }
+
+      .stack-pane.is-collapsed {
+        flex: 0 0 auto;
+      }
+
+      .stack-pane.is-collapsed .section-chevron {
+        transform: rotate(-90deg);
+      }
+
+      .stack-pane-body {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .add-source {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 10px;
+        border: 1px solid #dfe3ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #2d323a;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 680;
+        transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .add-source:hover {
+        background: #f7f8fa;
+        border-color: #cfd5df;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.04);
+      }
+
+
+      .section-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 46px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #303640;
+        cursor: pointer;
+        font: inherit;
+        text-align: left;
+      }
+
+      .section-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        font-weight: 740;
+        letter-spacing: -0.01em;
+      }
+
+      .section-label span {
+        margin-left: 2px;
+        color: #9a9faa;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .section-chevron {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        color: #727984;
+        transition: transform 0.18s ease, background 0.18s ease;
+      }
+
+      .section-toggle:hover .section-chevron {
+        background: #eef1f5;
+      }
+
+
+      .source-list {
+        display: grid;
+        gap: 2px;
+        min-height: 0;
+        flex: 1;
+        overflow: auto;
+        padding: 8px 10px 12px;
+      }
+
+      .source-item {
+        position: relative;
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr) 30px;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 7px 0 9px;
+        border-radius: 10px;
+        color: #3f4550;
+        font-size: 13px;
+        font-weight: 560;
+      }
+
+      .source-item:hover,
+      .source-item.active {
+        background: #f5f7fa;
+      }
+
+      .source-item strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .doc-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 25px;
+        height: 25px;
+        color: #4f76ff;
+      }
+
+      .doc-icon svg {
+        width: 19px;
+        height: 19px;
+      }
+
+      .row-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        justify-self: end;
+        opacity: 0;
+      }
+
+      .source-item:hover .row-menu,
+      .source-item:focus-within .row-menu,
+      .work-item:hover .row-menu,
+      .work-item:focus-within .row-menu,
+      .row-menu.is-open {
+        opacity: 1;
+      }
+
+      .row-menu-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #69717e;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+        transition: background 160ms ease, color 160ms ease;
+      }
+
+      .row-menu-button:hover,
+      .row-menu-button.is-open {
+        background: #eceff4;
+        color: #242831;
+      }
+
+      .floating-row-menu {
+        position: fixed;
+        z-index: 80;
+        display: none;
+        min-width: 138px;
+        overflow: hidden;
+        border: 1px solid #dde2ea;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 14px 30px rgba(24, 27, 34, 0.14);
+      }
+
+      .floating-row-menu.is-open {
+        display: grid;
+      }
+
+      .floating-row-menu button {
+        min-height: 34px;
+        padding: 0 12px;
+        border: 0;
+        background: #fff;
+        color: #3f4651;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 620;
+        text-align: left;
+      }
+
+      .floating-row-menu button:hover {
+        background: #f5f7fa;
+      }
+
+      .floating-row-menu button.danger {
+        color: #c3423f;
+      }
+
+
+      .work-list {
+        display: grid;
+        gap: 2px;
+        min-height: 0;
+        flex: 1;
+        overflow: auto;
+        padding: 8px 10px 12px;
+      }
+
+      .work-item {
+        position: relative;
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr) 30px;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 7px 0 9px;
+        border-radius: 10px;
+      }
+
+      .work-item:hover,
+      .work-item:focus-within {
+        background: #f5f7fa;
+      }
+
+      .work-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 8px;
+        color: #4b6fec;
+        line-height: 0;
+      }
+
+      .work-mark svg {
+        display: block;
+        width: 15px;
+        height: 15px;
+      }
+
+      .work-mark.tone-blue {
+        background: #edf4ff;
+        color: #3f6ee8;
+      }
+
+      .work-mark.tone-violet {
+        background: #f4efff;
+        color: #7756d9;
+      }
+
+      .work-mark.tone-green {
+        background: #edf9f2;
+        color: #2f9362;
+      }
+
+      .work-mark.tone-amber {
+        background: #fff6e6;
+        color: #bf7a16;
+      }
+
+      .work-item strong {
+        display: block;
+        overflow: hidden;
+        color: #383e48;
+        font-size: 13px;
+        font-weight: 720;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .work-item > div > span {
+        display: block;
+        margin-top: 2px;
+        color: #8a909a;
+        font-size: 11.5px;
+      }
+
+      .knowledge-panel {
+        position: relative;
+      }
+
+      .knowledge-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        overflow: auto;
+      }
+
+      .knowledge-tab {
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #707783;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 680;
+        white-space: nowrap;
+      }
+
+      .knowledge-tab:hover {
+        background: #f3f5f8;
+        color: #343a45;
+      }
+
+      .knowledge-tab.is-active {
+        background: #eef3ff;
+        color: #355fce;
+      }
+
+      .knowledge-scroll {
+        min-height: 0;
+        flex: 1;
+        overflow: auto;
+        padding: 22px 24px;
+      }
+
+      .knowledge-tab-panel {
+        display: none;
+      }
+
+      .knowledge-tab-panel.is-active {
+        display: block;
+      }
+
+      .library-overview {
+        margin-bottom: 18px;
+      }
+
+      .library-overview h2 {
+        margin: 0 0 8px;
+        color: #252932;
+        font-size: 24px;
+        font-weight: 730;
+        letter-spacing: -0.028em;
+      }
+
+      .library-overview p {
+        max-width: 720px;
+        margin: 0;
+        color: #747b86;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .summary-card {
+        overflow: hidden;
+        border: 1px solid #e2e6ee;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(24, 27, 34, 0.06);
+      }
+
+      .knowledge-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .knowledge-card {
+        min-height: 138px;
+        padding: 16px;
+        border: 1px solid #e5e8ef;
+        border-radius: 16px;
+        background: #fbfcfd;
+      }
+
+      .tab-preview-card {
+        min-height: 360px;
+        padding: 20px;
+        border: 1px solid #e3e7ee;
+        border-radius: 18px;
+        background: #fbfcfd;
+      }
+
+      .tab-preview-card h3 {
+        margin: 0 0 8px;
+        color: #252a33;
+        font-size: 18px;
+        font-weight: 740;
+      }
+
+      .tab-preview-card p {
+        max-width: 620px;
+        margin: 0;
+        color: #747b86;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .preview-lines {
+        display: grid;
+        gap: 10px;
+        max-width: 680px;
+        margin-top: 22px;
+      }
+
+      .preview-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid #e7ebf1;
+        border-radius: 12px;
+        background: #fff;
+        color: #3f4651;
+        font-size: 13px;
+        font-weight: 660;
+      }
+
+      .map-preview-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(190px, 0.65fr);
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .mini-map {
+        position: relative;
+        min-height: 310px;
+        overflow: hidden;
+        border: 1px solid #e3e8f0;
+        border-radius: 16px;
+        background:
+          radial-gradient(circle at 28% 36%, rgba(79, 118, 255, 0.08), transparent 26%),
+          radial-gradient(circle at 68% 66%, rgba(38, 201, 67, 0.08), transparent 24%),
+          #fff;
+      }
+
+      .mini-map::before,
+      .mini-map::after {
+        position: absolute;
+        inset: 42% 18% auto 20%;
+        height: 1px;
+        background: #d9e0ea;
+        content: "";
+        transform: rotate(16deg);
+      }
+
+      .mini-map::after {
+        inset: 60% 18% auto 26%;
+        transform: rotate(-12deg);
+      }
+
+      .map-node {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid #e4e8ef;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 8px 18px rgba(24, 27, 34, 0.08);
+        color: #3c4450;
+        font-size: 12px;
+        font-weight: 680;
+      }
+
+      .map-node.large {
+        height: 38px;
+        padding: 0 13px;
+        font-size: 13px;
+        font-weight: 760;
+      }
+
+      .map-node-dot {
+        width: 9px;
+        height: 9px;
+        flex: 0 0 auto;
+        border-radius: 999px;
+      }
+
+      .map-side {
+        display: grid;
+        gap: 12px;
+      }
+
+      .map-side-card {
+        padding: 14px;
+        border: 1px solid #e5e9f0;
+        border-radius: 14px;
+        background: #fff;
+      }
+
+      .map-side-card strong {
+        display: block;
+        margin-bottom: 10px;
+        color: #313741;
+        font-size: 13px;
+        font-weight: 760;
+      }
+
+      .legend-list.compact {
+        display: grid;
+        gap: 8px;
+      }
+
+      .legend-mini {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #656d79;
+        font-size: 12px;
+        font-weight: 640;
+      }
+
+      .activity-feed {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .activity-card {
+        padding: 14px 16px;
+        border: 1px solid #e2e6ec;
+        border-radius: 14px;
+        background: #fff;
+      }
+
+      .activity-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .activity-title {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+        color: #2e333c;
+        font-size: 14px;
+        font-weight: 740;
+      }
+
+      .activity-title strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .ingest-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 25px;
+        padding: 0 9px;
+        border-radius: 7px;
+        background: #e8f8ed;
+        color: #18a957;
+        font-size: 12px;
+        font-weight: 760;
+      }
+
+      .activity-time {
+        flex: 0 0 auto;
+        color: #9aa0aa;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .activity-card p {
+        margin: 0 0 8px;
+        color: #717984;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .activity-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .activity-tags span {
+        color: #15ad5a;
+        font-size: 12px;
+        font-weight: 680;
+      }
+
+      .automation-mini-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .kb-automation-row {
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 76px;
+        padding: 12px;
+        border: 1px solid #e4e8ef;
+        border-radius: 14px;
+        background: #fff;
+      }
+
+      .kb-automation-row.active {
+        border-color: #cfdbff;
+        background: #f7f9ff;
+      }
+
+      .automation-run-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: #edf4ff;
+        color: #3f6ee8;
+      }
+
+      .automation-run-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .kb-automation-row strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #303742;
+        font-size: 13px;
+        font-weight: 760;
+      }
+
+      .kb-automation-row p {
+        margin: 0;
+        color: #747b86;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .automation-status {
+        display: inline-flex;
+        align-items: center;
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 999px;
+        background: #edf8f1;
+        color: #258d54;
+        font-size: 12px;
+        font-weight: 720;
+      }
+
+      .automation-status.draft {
+        background: #fff6e6;
+        color: #a86d13;
+      }
+
+      .settings-stack {
+        display: grid;
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .profile-settings {
+        display: grid;
+        grid-template-columns: 132px minmax(0, 1fr);
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid #e4e8ef;
+        border-radius: 16px;
+        background: #fff;
+      }
+
+      .cover-preview {
+        min-height: 132px;
+        border-radius: 14px;
+        background:
+          radial-gradient(circle at 28% 24%, rgba(79, 118, 255, 0.32), transparent 30%),
+          radial-gradient(circle at 74% 70%, rgba(38, 201, 67, 0.26), transparent 28%),
+          linear-gradient(135deg, #f5f7ff, #eef9f4);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      }
+
+      .profile-fields {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+
+      .setting-field {
+        display: grid;
+        gap: 5px;
+      }
+
+      .setting-field label {
+        color: #8a929d;
+        font-size: 11px;
+        font-weight: 760;
+        text-transform: uppercase;
+      }
+
+      .field-box {
+        display: flex;
+        align-items: center;
+        min-height: 38px;
+        padding: 0 11px;
+        border: 1px solid #e5e9f0;
+        border-radius: 10px;
+        background: #fbfcfd;
+        color: #303742;
+        font-size: 13px;
+        font-weight: 660;
+      }
+
+      .field-box.multiline {
+        align-items: flex-start;
+        min-height: 64px;
+        padding-top: 10px;
+        color: #68717d;
+        font-weight: 560;
+        line-height: 1.45;
+      }
+
+      .config-card {
+        padding: 16px;
+        border: 1px solid #e4e8ef;
+        border-radius: 16px;
+        background: #fff;
+      }
+
+      .config-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .config-head strong {
+        color: #252a33;
+        font-size: 15px;
+        font-weight: 780;
+      }
+
+      .config-head span {
+        margin-left: 5px;
+        color: #9aa1aa;
+        font-weight: 650;
+      }
+
+      .config-add {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #242831;
+        cursor: pointer;
+        line-height: 1;
+      }
+
+      .config-add svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .config-add:hover {
+        background: #f2f4f7;
+      }
+
+      .config-copy {
+        margin: 0;
+        color: #747b86;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .connector-row,
+      .automation-config-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+        color: #343a44;
+        font-size: 13px;
+        font-weight: 680;
+      }
+
+      .connector-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: #dfe7ff;
+        color: #5573d8;
+      }
+
+      .automation-config-row {
+        padding-left: 2px;
+      }
+
+      .tiny-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #b6bac2;
+      }
+
+      .automation-config-row span:last-child {
+        display: block;
+        margin-top: 3px;
+        color: #a0a6af;
+        font-weight: 620;
+      }
+
+      .knowledge-card h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 10px;
+        color: #2f3540;
+        font-size: 14px;
+        font-weight: 760;
+      }
+
+      .knowledge-card p,
+      .knowledge-card li {
+        color: #656d79;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .knowledge-card p {
+        margin: 0;
+      }
+
+      .knowledge-card ul {
+        display: grid;
+        gap: 7px;
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .topic-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .topic-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: #eef3ff;
+        color: #4267b2;
+        font-size: 12px;
+        font-weight: 680;
+      }
+
+      .summary-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 56px;
+        padding: 0 18px;
+        border-bottom: 1px solid #edf0f4;
+        background: linear-gradient(180deg, #f8fbff, #fff);
+      }
+
+      .summary-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #2e333c;
+        font-size: 15px;
+        font-weight: 760;
+      }
+
+      .summary-stats {
+        display: flex;
+        gap: 8px;
+      }
+
+      .stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 8px;
+        background: #f1f3f7;
+        color: #69717e;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .summary-copy {
+        padding: 18px 22px 20px;
+        color: #363b45;
+        font-size: 15px;
+        font-weight: 560;
+        line-height: 1.78;
+      }
+
+      .summary-copy strong {
+        color: #252932;
+        font-weight: 760;
+      }
+
+      .card-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 22px 20px;
+      }
+
+      .save-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 12px;
+        border: 1px solid #e5e6ea;
+        border-radius: 999px;
+        background: #fff;
+        color: #343a43;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 680;
+        transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .save-note:hover {
+        background: #f8f9fb;
+        border-color: #d5dae3;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.04);
+      }
+
+      .ghost-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        color: #737a86;
+      }
+
+      .prompt-list {
+        display: grid;
+        gap: 8px;
+        max-width: 720px;
+        margin-top: 18px;
+      }
+
+      .prompt-chip {
+        justify-self: start;
+        padding: 12px 16px;
+        border: 0;
+        border-radius: 12px;
+        background: #f6f7f9;
+        color: #535a65;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 590;
+        text-align: left;
+      }
+
+      .studio-panel {
+        border-left: 0;
+        background: linear-gradient(180deg, #fafbfd 0%, #f5f7fb 48%, #fff 100%);
+      }
+
+      .studio-head {
+        min-height: 56px;
+        padding: 0 14px 0 16px;
+        border-bottom: 1px solid rgba(230, 233, 238, 0.95);
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(8px);
+      }
+
+      .studio-head-copy {
+        display: grid;
+        gap: 2px;
+      }
+
+      .studio-eyebrow {
+        margin: 0;
+        color: #8b929e;
+        font-size: 11px;
+        font-weight: 680;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .studio-head .panel-title {
+        font-size: 15px;
+        font-weight: 760;
+        letter-spacing: -0.02em;
+      }
+
+      .panel-icon-button {
+        transition: background 160ms ease, color 160ms ease;
+      }
+
+      .panel-icon-button:hover {
+        background: #eef1f5;
+        color: #2f3540;
+      }
+
+      .agent-body {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        overflow: hidden;
+        padding-bottom: 4px;
+      }
+
+      .agent-thread {
+        min-height: 0;
+        flex: 1;
+        overflow: auto;
+        padding: 14px 14px 10px;
+      }
+
+      .agent-hero {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+        margin-bottom: 12px;
+        padding: 14px;
+        border: 1px solid #e3e8f0;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fff 0%, #f7f9fd 100%);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      }
+
+      .agent-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        background: linear-gradient(145deg, #4b6fec, #3b57d8);
+        color: #fff;
+        box-shadow: 0 6px 14px rgba(59, 87, 216, 0.28);
+      }
+
+      .agent-avatar svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .agent-hero-copy strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #2a303a;
+        font-size: 14px;
+        font-weight: 760;
+        letter-spacing: -0.01em;
+      }
+
+      .agent-hero-copy p {
+        margin: 0;
+        color: #6d7480;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .agent-card {
+        display: none;
+      }
+
+      .agent-quick-label {
+        margin: 0 0 8px 2px;
+        color: #8b929e;
+        font-size: 11px;
+        font-weight: 680;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      .agent-quick {
+        display: grid;
+        gap: 7px;
+      }
+
+      .agent-quick button {
+        padding: 11px 13px;
+        border: 1px solid #e4e8ef;
+        border-radius: 12px;
+        background: #fff;
+        color: #434a56;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 620;
+        line-height: 1.45;
+        text-align: left;
+        transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      .agent-quick button:hover {
+        background: #f8faff;
+        border-color: #cfd8ee;
+        box-shadow: 0 2px 8px rgba(59, 87, 216, 0.06);
+        transform: translateY(-1px);
+      }
+
+      .studio-section {
+        margin: 0 12px 10px;
+        overflow: hidden;
+        border: 1px solid #e2e7ef;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 8px 18px rgba(24, 27, 34, 0.04);
+      }
+
+      .studio-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 48px;
+        padding: 0 12px 0 14px;
+      }
+
+      .studio-section-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #363c46;
+        font-size: 14px;
+        font-weight: 760;
+      }
+
+      .studio-mini-icons {
+        display: none;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+        color: #76808e;
+      }
+
+      .mini-tool {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 8px;
+        background: #f2f4f8;
+        color: var(--tone);
+      }
+
+      .mini-tool svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .studio-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #646c78;
+        cursor: pointer;
+      }
+
+      .studio-toggle:hover {
+        background: var(--hover);
+      }
+
+      .studio-toggle svg {
+        transition: transform 160ms ease;
+      }
+
+      .studio-section.is-collapsed .studio-grid {
+        display: none;
+      }
+
+      .studio-section.is-collapsed .studio-mini-icons {
+        display: inline-flex;
+      }
+
+      .studio-section.is-collapsed .studio-toggle svg {
+        transform: rotate(180deg);
+      }
+
+      .chat-composer {
+        margin: 0 12px 12px;
+        border: 1px solid #dfe4ec;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 10px 24px rgba(24, 27, 34, 0.06), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      }
+
+      .composer-input {
+        min-height: 52px;
+        padding: 14px 14px 4px;
+        color: #9aa0aa;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .composer-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 40px;
+        padding: 0 10px 10px 14px;
+        color: #8b929e;
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+
+      .composer-context {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #f2f5fa;
+        color: #66707e;
+      }
+
+      .composer-context-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #4caf7d;
+      }
+
+      .send-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--blue);
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 6px 14px rgba(59, 111, 220, 0.28);
+        transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      .send-button:hover {
+        background: #3568d4;
+        box-shadow: 0 8px 18px rgba(59, 111, 220, 0.32);
+        transform: translateY(-1px);
+      }
+
+      .send-button:active {
+        transform: translateY(0);
+      }
+
+      .studio-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        padding: 0 10px 12px;
+      }
+
+      .studio-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 28px;
+        min-height: 58px;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 10px 10px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 12px;
+        box-shadow: 0 1px 0 rgba(24, 27, 34, 0.03);
+        color: #2f3540;
+        cursor: pointer;
+        text-align: left;
+        transition: transform 160ms ease, box-shadow 160ms ease;
+      }
+
+      .studio-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(24, 27, 34, 0.06);
+      }
+
+      .studio-card strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 13px;
+        font-weight: 740;
+        letter-spacing: 0;
+      }
+
+      .studio-card .studio-icon {
+        color: var(--tone);
+      }
+
+      .studio-card svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .studio-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.52);
+        color: #59616d;
+      }
+
+      .tone-blue {
+        --tone: #4f46ff;
+        background: #eef1ff;
+      }
+
+      .tone-green {
+        --tone: #087f66;
+        background: #e9fbf3;
+      }
+
+      .tone-purple {
+        --tone: #7417e8;
+        background: #f6efff;
+      }
+
+      .tone-orange {
+        --tone: #a64d00;
+        background: #fff8e8;
+      }
+
+      .tone-cyan {
+        --tone: #057594;
+        background: #e8fbfb;
+      }
+
+      .tone-red {
+        --tone: #b64a46;
+        background: #faeeee;
+      }
+
+      .tone-mint {
+        --tone: #008668;
+        background: #e8fbf3;
+      }
+
+      .tone-lavender {
+        --tone: #6b20ea;
+        background: #f2eeff;
+      }
+
+      /* V3 square-corner experiment */
+      .panel {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .sources-panel,
+      .knowledge-panel {
+        border-right: 1px solid var(--line);
+      }
+
+      .kb-mark,
+      .status-pill,
+      .top-button,
+      .panel-icon-button,
+      .section-chevron,
+      .add-source,
+      .row-menu-button,
+      .floating-row-menu,
+      .knowledge-tab,
+      .stat-pill,
+      .topic-pill,
+      .save-note,
+      .ghost-action,
+      .send-button,
+      .studio-toggle,
+      .config-add,
+      .automation-status {
+        border-radius: 6px;
+      }
+
+      .source-item,
+      .work-item,
+      .work-mark,
+      .summary-card,
+      .knowledge-card,
+      .tab-preview-card,
+      .mini-map,
+      .map-node,
+      .map-side-card,
+      .activity-card,
+      .kb-automation-row,
+      .automation-run-icon,
+      .profile-settings,
+      .cover-preview,
+      .field-box,
+      .config-card,
+      .connector-icon,
+      .agent-card,
+      .agent-quick button,
+      .studio-section,
+      .studio-card,
+      .mini-tool,
+      .composer-input {
+        border-radius: 6px;
+      }
+
+      .summary-card,
+      .tab-preview-card,
+      .config-card,
+      .activity-card,
+      .kb-automation-row,
+      .profile-settings,
+      .agent-card,
+      .studio-section {
+        box-shadow: 0 7px 18px rgba(24, 27, 34, 0.05);
+      }
+
+      .assistant-fab {
+        position: fixed;
+        right: 22px;
+        top: 22px;
+        z-index: 70;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: #343840;
+        box-shadow: 0 12px 30px rgba(24, 27, 34, 0.16);
+        cursor: pointer;
+      }
+
+      body.assistant-collapsed .assistant-fab {
+        display: inline-flex;
+      }
+
+      .assistant-fab svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      @media (max-width: 1320px) {
+        .kb-grid {
+          grid-template-columns: minmax(260px, 320px) minmax(380px, 1fr) minmax(280px, 320px);
+        }
+      }
+
+      @media (max-width: 1080px) {
+        .kb-grid {
+          grid-template-columns: minmax(280px, 0.9fr) minmax(360px, 1.1fr);
+        }
+
+        .studio-panel {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="sidebar-collapsed">
+    <div class="shell">
+      <aside class="left" data-shared-left></aside>
+
+      <main class="workbench">
+        <section class="kb-grid" aria-label="Knowledge base workbench">
+          <aside class="panel sources-panel">
+            <div class="library-panel-header">
+              <div class="kb-identity">
+                <div class="kb-mark" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4.5" y="5" width="4" height="14" rx="1.2" />
+                    <rect x="9.7" y="5" width="4" height="14" rx="1.2" />
+                    <path d="M15 5.4 17.4 5a1.2 1.2 0 0 1 1.4 1l2 10.9a1.2 1.2 0 0 1-1 1.4l-2.4.4L15 5.4Z" stroke-linejoin="round" />
+                  </svg>
+                </div>
+                <div class="kb-title-wrap">
+                  <div class="kb-title-line">
+                    <h1>AI CRO Workspace V3</h1>
+                    <span class="status-pill">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 11a4 4 0 1 0-8 0v3H6v7h12v-7h-2v-3Z" /><path d="M12 17v2" stroke-linecap="round" /></svg>
+                      Shared
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="top-actions">
+                <div class="live-inline" id="libraryLiveSwitch" aria-label="Knowledge mode">
+                  <button class="live-inline-control" type="button" aria-label="Live mode on" aria-pressed="true"></button>
+                  <span class="live-inline-label">Live</span>
+                </div>
+                <button class="top-button" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.7 15.4 6.3M8.6 13.3l6.8 4.4" /></svg>
+                  Share
+                </button>
+                <button class="top-button" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1A2 2 0 0 1 4.2 17l.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1A2 2 0 0 1 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 0 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
+                  Settings
+                </button>
+              </div>
+            </div>
+            <div class="source-body sources-stack">
+              <section class="stack-pane" data-section>
+                <div class="stack-pane-head">
+                  <button class="section-toggle" type="button" aria-expanded="true" data-section-toggle>
+                    <span class="section-label">Sources <span>(48)</span></span>
+                    <span class="section-chevron" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </span>
+                  </button>
+                  <button class="add-source stack-action" type="button">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round" /></svg>
+                    Add
+                  </button>
+                </div>
+                <div class="stack-pane-body">
+                <div class="source-list">
+                  <div class="source-item active"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>AI Revenue Operations Benchmarks 2026</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Designing Agentic Sales Playbooks</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Enterprise CRO Automation Landscape</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Pipeline Intelligence with LLM Agents</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Customer Discovery Interview Notes</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>AI SDR Workflow Field Report</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Sales Enablement Knowledge Graph</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Pricing Experiments and Conversion Lift</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Weekly Forecast Review Transcript</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Gartner Revenue AI Adoption Notes</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Enterprise Buying Committee Patterns</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Customer Health Scoring Model Draft</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Q2 Pipeline Risk Review Deck</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Competitive Intelligence Signal Board</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Product-Led Expansion Research</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Renewal Objection Handling Library</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Customer Expansion Motion Notes</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Salesforce Opportunity Hygiene Export</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Post-Sales Handoff Playbook</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>AI Account Research Prompt Set</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Partner Channel Enablement Notes</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>RevOps Metrics Definition Sheet</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Churn Risk Interview Highlights</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>GTM Operating Cadence Template</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Sales Assist Agent Evaluation Log</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Revenue Team Meeting Decisions</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Market Expansion Signal Research</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Enterprise Trial Conversion Analysis</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Strategic Account Planning Notes</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>AI Workflow Governance Checklist</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg></span><strong>Quarterly Board Narrative Draft</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="source-item"><span class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" /><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.1-1.1" stroke-linecap="round" /></svg></span><strong>Expansion Motion Experiment Log</strong><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                </div>
+                </div>
+              </section>
+
+              <section class="stack-pane works-section" aria-label="Generated outputs" data-section>
+                <div class="stack-pane-head">
+                  <button class="section-toggle" type="button" aria-expanded="true" data-section-toggle>
+                    <span class="section-label">Outputs <span>(16)</span></span>
+                    <span class="section-chevron" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </span>
+                  </button>
+                </div>
+                <div class="stack-pane-body">
+                <div class="work-list">
+                  <div class="work-item"><span class="work-mark tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l3 3v15H6V3Z" /><path d="M15 3v4h4M9 12h6M9 16h5" stroke-linecap="round" /></svg></span><div><strong>AI CRO Operating Brief</strong><span>Report · 12 min ago</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="7" r="2.4" /><circle cx="17" cy="6" r="2.4" /><circle cx="18" cy="17" r="2.4" /><circle cx="7" cy="18" r="2.4" /><path d="M8.2 7h6.4M17.3 8.3l.4 6.1M15.8 17H9.4M7 15.6 6.4 9.3" stroke-linecap="round" /></svg></span><div><strong>Account Expansion Map</strong><span>Mind map · Today</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h10M5 18h7" stroke-linecap="round" /><path d="m16 15 3 3 4-6" stroke-linecap="round" stroke-linejoin="round" /></svg></span><div><strong>Forecast Review Workflow</strong><span>Make Live · Yesterday</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" stroke-linecap="round" /></svg></span><div><strong>Pipeline Intelligence Audio</strong><span>Audio · 2d ago</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v11H6V4Z" /><path d="M12 15v5M8 20h8" stroke-linecap="round" /></svg></span><div><strong>Board Review Slides</strong><span>Slides · 3d ago</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 8 4-8 4-8-4 8-4Z" /><path d="m4 12 8 4 8-4M4 17l8 4 8-4" stroke-linejoin="round" /></svg></span><div><strong>Expansion Flashcards</strong><span>Flashcards · 4d ago</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M9.7 9a2.6 2.6 0 1 1 4.4 1.9c-.9.7-1.5 1.1-1.7 2.2M12 17h.01" stroke-linecap="round" stroke-linejoin="round" /></svg></span><div><strong>Revenue Ops Quiz</strong><span>Quiz · Last week</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14v10H5V7Z" /><path d="M9 7l2-3h4l-2 3M8 12h.01M11 12h5" stroke-linecap="round" stroke-linejoin="round" /></svg></span><div><strong>CRO Workflow Video</strong><span>Video · Last week</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l3 3v15H6V3Z" /><path d="M15 3v4h4M9 12h6M9 16h5" stroke-linecap="round" /></svg></span><div><strong>Renewal Risk Brief</strong><span>Report · Last week</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="7" r="2.4" /><circle cx="17" cy="6" r="2.4" /><circle cx="18" cy="17" r="2.4" /><circle cx="7" cy="18" r="2.4" /><path d="M8.2 7h6.4M17.3 8.3l.4 6.1M15.8 17H9.4M7 15.6 6.4 9.3" stroke-linecap="round" /></svg></span><div><strong>Buying Committee Map</strong><span>Mind map · Jun 28</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h10M5 18h7" stroke-linecap="round" /><path d="m16 15 3 3 4-6" stroke-linecap="round" stroke-linejoin="round" /></svg></span><div><strong>Health Score Automation</strong><span>Make Live · Jun 27</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" stroke-linecap="round" /></svg></span><div><strong>Executive Summary Audio</strong><span>Audio · Jun 26</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v11H6V4Z" /><path d="M12 15v5M8 20h8" stroke-linecap="round" /></svg></span><div><strong>Pipeline Risk Slides</strong><span>Slides · Jun 25</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 8 4-8 4-8-4 8-4Z" /><path d="m4 12 8 4 8-4M4 17l8 4 8-4" stroke-linejoin="round" /></svg></span><div><strong>GTM Glossary Cards</strong><span>Flashcards · Jun 24</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M9.7 9a2.6 2.6 0 1 1 4.4 1.9c-.9.7-1.5 1.1-1.7 2.2M12 17h.01" stroke-linecap="round" stroke-linejoin="round" /></svg></span><div><strong>Account Planning Quiz</strong><span>Quiz · Jun 23</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                  <div class="work-item"><span class="work-mark tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14v10H5V7Z" /><path d="M9 7l2-3h4l-2 3M8 12h.01M11 12h5" stroke-linecap="round" stroke-linejoin="round" /></svg></span><div><strong>Customer Story Video</strong><span>Video · Jun 22</span></div><span class="row-menu"><button class="row-menu-button" type="button" aria-label="Open item menu" data-row-menu>⋮</button></span></div>
+                </div>
+                </div>
+              </section>
+            </div>
+          </aside>
+
+          <section class="panel knowledge-panel">
+            <div class="knowledge-scroll">
+              <div class="knowledge-tab-panel is-active" data-knowledge-panel="overview">
+                <div class="library-overview">
+                  <h2>AI CRO Workspace V3</h2>
+                  <p>This is the current state of the library: what Mindar understands, what changed recently, and where the next knowledge loops should run.</p>
+                </div>
+
+                <article class="summary-card">
+                  <div class="summary-card-head">
+                    <div class="summary-title">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3b6fdc" stroke-width="1.9"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /></svg>
+                      Library Overview
+                    </div>
+                    <div class="summary-stats"><span class="stat-pill">48 sources</span><span class="stat-pill">16 outputs</span></div>
+                  </div>
+                  <div class="summary-copy">
+                    Mindar reads this library as a living revenue operations system. Customer discovery notes, pipeline reviews, pricing experiments, and enablement material are converging around one question: <strong>how can CRO teams turn scattered evidence into repeatable operating workflows?</strong>
+                    <br /><br />
+                    The strongest active loop is moving from source collection to structured playbooks, then into execution through weekly forecast review, account expansion monitoring, and make-live follow-up routines.
+                  </div>
+                  <div class="card-actions">
+                    <button class="save-note" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v16l-6-3-6 3V4Z" /></svg>Save to note</button>
+                    <span class="ghost-action">▣</span><span class="ghost-action">↻</span>
+                  </div>
+                </article>
+
+                <div class="knowledge-grid">
+                  <section class="knowledge-card">
+                    <h3>Key Topics</h3>
+                    <div class="topic-row"><span class="topic-pill">AI CRO</span><span class="topic-pill">Forecast Review</span><span class="topic-pill">Account Expansion</span><span class="topic-pill">Sales Playbooks</span></div>
+                  </section>
+                  <section class="knowledge-card">
+                    <h3>Open Questions</h3>
+                    <ul><li>Which workflows should become Make Live tasks?</li><li>Where is evidence still too thin for a playbook?</li><li>Which account signals predict expansion?</li></ul>
+                  </section>
+                  <section class="knowledge-card">
+                    <h3>Recent Changes</h3>
+                    <ul><li>3 new sources added from forecast review.</li><li>Pricing experiment notes merged into AI CRO topic.</li><li>One generated brief updated today.</li></ul>
+                  </section>
+                  <section class="knowledge-card">
+                    <h3>Make Live Status</h3>
+                    <p>Weekly forecast review is ready to become a recurring agent workflow. Mindar recommends one monitor and two follow-up tasks.</p>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel studio-panel">
+            <div class="panel-head studio-head">
+              <div class="studio-head-copy">
+                <p class="studio-eyebrow">Library</p>
+                <div class="panel-title">Mindar Assistant</div>
+              </div>
+              <button class="panel-icon-button" type="button" aria-label="Collapse assistant" aria-pressed="false" data-assistant-collapse>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M15 4v16M9 9l3 3-3 3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+            </div>
+
+            <div class="agent-body">
+              <div class="agent-thread">
+                <div class="agent-hero">
+                  <span class="agent-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /></svg>
+                  </span>
+                  <div class="agent-hero-copy">
+                    <strong>Ask or create with this library</strong>
+                    <p>Question sources, generate outputs, or turn knowledge loops into repeatable tasks.</p>
+                  </div>
+                </div>
+                <p class="agent-quick-label">Suggested prompts</p>
+                <div class="agent-quick">
+                  <button type="button">Summarize what changed since last week</button>
+                  <button type="button">Create a forecast review workflow</button>
+                  <button type="button">Find gaps before publishing a team playbook</button>
+                </div>
+              </div>
+
+              <section class="studio-section" data-studio-section>
+                <div class="studio-section-head">
+                  <div class="studio-section-title">
+                    Studio
+                    <div class="studio-mini-icons" aria-hidden="true">
+                      <span class="mini-tool tone-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v11H6V4Z" /><path d="M12 15v5M8 20h8" stroke-linecap="round" /></svg></span>
+                      <span class="mini-tool tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l3 3v15H6V3Z" /><path d="M15 3v4h4M9 12h6" stroke-linecap="round" /></svg></span>
+                      <span class="mini-tool tone-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18-6-6 6-6M15 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                      <span class="mini-tool tone-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H3v6h3l5 4V5Z" /></svg></span>
+                      <span class="mini-tool tone-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 8 4-8 4-8-4 8-4Z" /></svg></span>
+                    </div>
+                  </div>
+                  <button class="studio-toggle" type="button" aria-label="Collapse Studio" aria-expanded="true" data-studio-toggle>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </div>
+                <div class="studio-grid">
+                <button class="studio-card tone-orange" type="button"><span><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v11H6V4Z" /><path d="M12 15v5M8 20h8" stroke-linecap="round" /></svg></span><strong>Slides</strong></span><span class="studio-arrow">›</span></button>
+                <button class="studio-card tone-blue" type="button"><span><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l3 3v15H6V3Z" /><path d="M15 3v4h4M9 12h6M9 16h5" stroke-linecap="round" /></svg></span><strong>Report</strong></span><span class="studio-arrow">›</span></button>
+                <button class="studio-card tone-cyan" type="button"><span><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18-6-6 6-6M15 6l6 6-6 6M13 4 11 20" stroke-linecap="round" stroke-linejoin="round" /></svg></span><strong>Web App</strong></span><span class="studio-arrow">›</span></button>
+                <button class="studio-card tone-mint" type="button"><span><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" stroke-linecap="round" /></svg></span><strong>Audio</strong></span><span class="studio-arrow">›</span></button>
+                <button class="studio-card tone-purple" type="button"><span><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 8 4-8 4-8-4 8-4Z" /><path d="m4 12 8 4 8-4M4 17l8 4 8-4" stroke-linejoin="round" /></svg></span><strong>Flashcards</strong></span><span class="studio-arrow">›</span></button>
+                <button class="studio-card tone-lavender" type="button"><span><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M9.7 9a2.6 2.6 0 1 1 4.4 1.9c-.9.7-1.5 1.1-1.7 2.2M12 17h.01" stroke-linecap="round" stroke-linejoin="round" /></svg></span><strong>Quiz</strong></span><span class="studio-arrow">›</span></button>
+                <button class="studio-card tone-lavender" type="button"><span><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h8v8H5V5ZM6 19l5-5 3 3 2-2 3 4H6Z" /><path d="M17 5v4M15 7h4" stroke-linecap="round" /></svg></span><strong>Image</strong></span><span class="studio-arrow">›</span></button>
+                <button class="studio-card tone-lavender" type="button"><span><span class="studio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14v10H5V7Z" /><path d="M9 7l2-3h4l-2 3M8 12h.01M11 12h5" stroke-linecap="round" stroke-linejoin="round" /></svg></span><strong>Video</strong></span><span class="studio-arrow">›</span></button>
+                </div>
+              </section>
+
+              <div class="chat-composer">
+                <div class="composer-input">Ask, create, or make this library live...</div>
+                <div class="composer-footer">
+                  <span class="composer-context"><span class="composer-context-dot" aria-hidden="true"></span>48 sources</span>
+                  <button class="send-button" type="button" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <div class="floating-row-menu" data-floating-row-menu aria-hidden="true">
+      <button type="button">Rename</button>
+      <button type="button">Download</button>
+      <button class="danger" type="button">Delete</button>
+    </div>
+
+    <button class="assistant-fab" id="assistantFab" type="button" aria-label="Open assistant">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M15 4v16M12 9l-3 3 3 3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+
+    <script src="shared-layout.js"></script>
+    <script src="demo-interactions.js"></script>
+    <script>
+      const sidebarToggle = document.getElementById("sidebarToggle");
+      if (sidebarToggle) {
+        sidebarToggle.setAttribute("aria-pressed", "true");
+        sidebarToggle.setAttribute("aria-label", "Expand sidebar");
+      }
+
+      const studioSection = document.querySelector("[data-studio-section]");
+      const studioToggle = document.querySelector("[data-studio-toggle]");
+
+      if (studioSection && studioToggle) {
+        studioToggle.addEventListener("click", () => {
+          const collapsed = studioSection.classList.toggle("is-collapsed");
+          studioToggle.setAttribute("aria-expanded", String(!collapsed));
+          studioToggle.setAttribute("aria-label", collapsed ? "Expand Studio" : "Collapse Studio");
+        });
+      }
+
+      document.querySelectorAll("[data-section-toggle]").forEach((toggle) => {
+        toggle.addEventListener("click", () => {
+          const section = toggle.closest("[data-section]");
+          if (!section) return;
+          const collapsed = section.classList.toggle("is-collapsed");
+          toggle.setAttribute("aria-expanded", String(!collapsed));
+          closeRowMenu();
+        });
+      });
+
+      const assistantCollapseButton = document.querySelector("[data-assistant-collapse]");
+      const assistantFab = document.getElementById("assistantFab");
+      const libraryLiveSwitch = document.getElementById("libraryLiveSwitch");
+      const libraryLiveControl = libraryLiveSwitch?.querySelector(".live-inline-control");
+      const libraryLiveLabel = libraryLiveSwitch?.querySelector(".live-inline-label");
+
+      assistantCollapseButton?.addEventListener("click", () => {
+        document.body.classList.add("assistant-collapsed");
+        assistantCollapseButton.setAttribute("aria-pressed", "true");
+      });
+
+      assistantFab?.addEventListener("click", () => {
+        document.body.classList.remove("assistant-collapsed");
+        assistantCollapseButton?.setAttribute("aria-pressed", "false");
+      });
+
+      function setLibraryLiveMode(isLive) {
+        if (!libraryLiveSwitch || !libraryLiveControl || !libraryLiveLabel) return;
+
+        libraryLiveSwitch.classList.toggle("is-static", !isLive);
+        libraryLiveLabel.textContent = isLive ? "Live" : "Static";
+        libraryLiveControl.setAttribute("aria-pressed", String(isLive));
+        libraryLiveControl.setAttribute("aria-label", isLive ? "Live mode on" : "Static mode on");
+      }
+
+      libraryLiveControl?.addEventListener("click", () => {
+        const isLive = libraryLiveControl.getAttribute("aria-pressed") !== "true";
+        setLibraryLiveMode(isLive);
+      });
+
+      const floatingRowMenu = document.querySelector("[data-floating-row-menu]");
+      let activeRowMenuButton = null;
+
+      const closeRowMenu = () => {
+        if (!floatingRowMenu) return;
+        floatingRowMenu.classList.remove("is-open");
+        floatingRowMenu.setAttribute("aria-hidden", "true");
+        if (activeRowMenuButton) {
+          activeRowMenuButton.classList.remove("is-open");
+          activeRowMenuButton.closest(".row-menu")?.classList.remove("is-open");
+          activeRowMenuButton.setAttribute("aria-expanded", "false");
+        }
+        activeRowMenuButton = null;
+      };
+
+      const openRowMenu = (button) => {
+        if (!floatingRowMenu) return;
+        const rect = button.getBoundingClientRect();
+        const menuWidth = 138;
+        const left = Math.min(window.innerWidth - menuWidth - 12, rect.right - menuWidth);
+        floatingRowMenu.style.left = `${Math.max(12, left)}px`;
+        floatingRowMenu.style.top = `${Math.min(window.innerHeight - 120, rect.bottom + 6)}px`;
+        floatingRowMenu.classList.add("is-open");
+        floatingRowMenu.setAttribute("aria-hidden", "false");
+        button.classList.add("is-open");
+        button.closest(".row-menu")?.classList.add("is-open");
+        button.setAttribute("aria-expanded", "true");
+        activeRowMenuButton = button;
+      };
+
+      document.querySelectorAll("[data-row-menu]").forEach((button) => {
+        button.setAttribute("aria-haspopup", "menu");
+        button.setAttribute("aria-expanded", "false");
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          if (activeRowMenuButton === button) {
+            closeRowMenu();
+            return;
+          }
+          closeRowMenu();
+          openRowMenu(button);
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (floatingRowMenu && floatingRowMenu.contains(event.target)) return;
+        closeRowMenu();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeRowMenu();
+      });
+
+      document.querySelectorAll(".source-list, .work-list").forEach((area) => {
+        area.addEventListener("scroll", closeRowMenu, { passive: true });
+      });
+    </script>
+  </body>
+</html>

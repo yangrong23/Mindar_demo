@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mindar Discover</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fbfbfc;
+        --panel: #ffffff;
+        --line: #e6e7ea;
+        --line-strong: #d9dce1;
+        --text: #17181c;
+        --muted: #7b808a;
+        --soft: #f1f2f4;
+        --hover: #eceef1;
+        --active: #e4e7ec;
+        --blue: #3b6fdc;
+        --green: #179c70;
+        --orange: #c56f2b;
+        --pink: #c83b73;
+        --purple: #7c54c7;
+        --sidebar-width: 272px;
+        --sidebar-collapsed-width: 64px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        margin: 0;
+        height: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          "SF Pro Display",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+
+      svg {
+        display: block;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      .left {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .brand-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 14px 10px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .brand-logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        object-fit: contain;
+      }
+
+      .brand-name {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 9px;
+        color: #656b75;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .icon-button:hover {
+        background: var(--hover);
+      }
+
+      .expand-mark,
+      .toggle-logo {
+        display: none;
+      }
+
+      .toggle-logo {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        object-fit: contain;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 10px 14px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .quick-action {
+        position: relative;
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: #424852;
+        text-decoration: none;
+      }
+
+      .quick-action:hover {
+        background: #fafafa;
+        border-color: var(--line-strong);
+      }
+
+      .quick-action.audio-action .quick-icon {
+        color: #d83b35;
+      }
+
+      .quick-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .nav-symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        color: #4f5661;
+        font-size: 16px;
+        font-weight: 600;
+        flex: 0 0 20px;
+      }
+
+      .left-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 8px 14px 14px;
+      }
+
+      .group {
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .group:first-child {
+        padding-top: 0;
+        margin-top: 0;
+        border-top: 0;
+      }
+
+      .group-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 8px 8px 12px;
+      }
+
+      .group-title {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .nav-list {
+        display: grid;
+        gap: 2px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .nav-item:hover {
+        background: var(--hover);
+      }
+
+      .nav-item.active {
+        background: var(--active);
+        font-weight: 600;
+      }
+
+      .nav-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        color: #4f5661;
+        flex: 0 0 20px;
+      }
+
+      .nav-icon svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+      }
+
+      .nav-label {
+        min-width: 0;
+        flex: 1;
+        font-size: 15px;
+      }
+
+      .count-badge {
+        min-width: 18px;
+        color: #8a9099;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1;
+        text-align: center;
+      }
+
+      .project-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 7px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 750;
+        flex: 0 0 20px;
+      }
+
+      .project-icon.p1 { background: var(--blue); }
+      .project-icon.p2 { background: var(--green); }
+      .project-icon.p3 { background: var(--orange); }
+      .project-icon.p4 { background: var(--pink); }
+
+      .left-footer {
+        flex: 0 0 auto;
+        padding: 10px 12px;
+        border-top: 1px solid var(--line);
+      }
+
+      .account-button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 48px;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .account-button:hover {
+        background: var(--hover);
+      }
+
+      .user-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: #5a73cf;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(44, 62, 120, 0.18);
+        flex: 0 0 34px;
+      }
+
+      .account-copy {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .user-name {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .plan-line {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+
+      .account-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        color: #858b96;
+        flex: 0 0 22px;
+      }
+
+      .center {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .discover-workspace {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        background: #fff;
+      }
+
+      .discover-inner {
+        width: min(960px, calc(100% - 72px));
+        margin: 0 auto;
+        padding: 36px 0 72px;
+      }
+
+      .discover-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 26px;
+      }
+
+      .discover-title {
+        display: flex;
+        align-items: baseline;
+        gap: 18px;
+        min-width: 0;
+      }
+
+      .discover-title h1 {
+        margin: 0;
+        color: #17181c;
+        font-size: 30px;
+        font-weight: 760;
+        letter-spacing: -0.035em;
+      }
+
+      .discover-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+        color: #8a8f98;
+        font-size: 15px;
+        font-weight: 650;
+      }
+
+      .discover-tab {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 34px;
+        color: #858a93;
+      }
+
+      .discover-tab.active {
+        color: #242831;
+      }
+
+      .discover-tab.active::after {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -6px;
+        height: 2px;
+        border-radius: 999px;
+        background: #242831;
+        content: "";
+      }
+
+      .profile-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #3a3f48;
+      }
+
+      .discover-search {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        height: 54px;
+        margin: 34px 0 30px;
+        padding: 0 20px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background: #f5f6f8;
+        color: #b8bcc3;
+        font-size: 16px;
+        font-weight: 560;
+      }
+
+      .discover-search svg {
+        width: 22px;
+        height: 22px;
+        color: #b8bcc3;
+      }
+
+      .section-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 0 0 18px;
+      }
+
+      .section-row h2 {
+        margin: 0;
+        color: #242831;
+        font-size: 18px;
+        font-weight: 760;
+        letter-spacing: -0.02em;
+      }
+
+      .quiet-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 0;
+        background: transparent;
+        color: #8a9099;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 620;
+      }
+
+      .discover-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .discover-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+        min-height: 110px;
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+        color: inherit;
+        text-decoration: none;
+        transition:
+          border-color 0.16s ease,
+          box-shadow 0.16s ease,
+          transform 0.16s ease;
+      }
+
+      .discover-card:hover {
+        border-color: #d4d7dd;
+        box-shadow: 0 8px 24px rgba(24, 27, 34, 0.045);
+        transform: translateY(-1px);
+      }
+
+      .tile-art {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 70px;
+        height: 70px;
+        overflow: hidden;
+        border: 1px solid #eceef2;
+        border-radius: 12px;
+        background: #f7f8fa;
+        color: #313740;
+        font-size: 15px;
+        font-weight: 780;
+        letter-spacing: -0.02em;
+        flex: 0 0 70px;
+      }
+
+      .tile-art::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+        content: "";
+        pointer-events: none;
+      }
+
+      .tile-art.car {
+        background:
+          radial-gradient(circle at 50% 38%, #ffffff 0 18px, transparent 19px),
+          linear-gradient(135deg, #e8f3ff, #f8fbff);
+        color: #1862d8;
+      }
+
+      .tile-art.car::before {
+        position: absolute;
+        bottom: 13px;
+        width: 42px;
+        height: 20px;
+        border: 3px solid #2f7df2;
+        border-radius: 999px 999px 8px 8px;
+        content: "";
+      }
+
+      .tile-art.ai {
+        background:
+          radial-gradient(circle at 70% 36%, rgba(124, 99, 255, 0.8), transparent 18%),
+          radial-gradient(circle at 38% 66%, rgba(52, 209, 233, 0.9), transparent 22%),
+          #08090d;
+        color: #fff;
+        font-size: 24px;
+        font-weight: 820;
+      }
+
+      .tile-art.wind {
+        background: #fff;
+        color: #e63136;
+        font-size: 22px;
+        font-weight: 820;
+      }
+
+      .tile-art.agent {
+        background:
+          linear-gradient(90deg, transparent 48%, #d9e4ef 49%, #d9e4ef 51%, transparent 52%),
+          linear-gradient(0deg, transparent 48%, #d9e4ef 49%, #d9e4ef 51%, transparent 52%),
+          #fbfcfd;
+        color: #5b6674;
+        font-size: 12px;
+      }
+
+      .tile-art.portrait {
+        background:
+          radial-gradient(circle at 50% 30%, #f3d5c4 0 13px, transparent 14px),
+          linear-gradient(180deg, #f1f2f4 0 42%, #dfe3e8 43%);
+        color: #30343a;
+      }
+
+      .tile-art.book {
+        background: linear-gradient(135deg, #16181d 0 48%, #2f333b 49%);
+        color: #f8f2e6;
+      }
+
+      .tile-art.graph {
+        background:
+          radial-gradient(circle at 30% 34%, #7ac36a 0 11px, transparent 12px),
+          radial-gradient(circle at 70% 36%, #80d2e6 0 10px, transparent 11px),
+          radial-gradient(circle at 52% 68%, #f6cf5b 0 12px, transparent 13px),
+          #f8faf8;
+        color: #258a55;
+      }
+
+      .tile-art.note {
+        background: linear-gradient(135deg, #fbfbfb, #eceff3);
+        color: #2c2f36;
+        font-size: 24px;
+      }
+
+      .tile-art.red {
+        background: #f01818;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 860;
+      }
+
+      .tile-art.neon {
+        background:
+          linear-gradient(135deg, rgba(107, 83, 255, 0.88), rgba(254, 92, 205, 0.86)),
+          #2c2258;
+        color: #fff;
+        font-size: 12px;
+      }
+
+      .discover-card-copy {
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .discover-card-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .discover-card-title strong {
+        min-width: 0;
+        overflow: hidden;
+        color: #242831;
+        font-size: 17px;
+        font-weight: 740;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .verified {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 15px;
+        height: 15px;
+        border-radius: 999px;
+        background: #2c7df0;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        flex: 0 0 15px;
+      }
+
+      .discover-card-copy p {
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        color: #838993;
+        font-size: 14px;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .discover-meta {
+        min-width: 0;
+        overflow: hidden;
+        color: #9aa0aa;
+        font-size: 13px;
+        font-weight: 560;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .category-tabs {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        min-width: 0;
+        overflow: auto;
+        color: #989da6;
+        font-size: 15px;
+        font-weight: 650;
+      }
+
+      .category-tabs span:first-child {
+        color: #242831;
+      }
+
+      .category-tabs span {
+        white-space: nowrap;
+      }
+
+      .content-block {
+        margin-top: 34px;
+      }
+
+      body.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+      }
+
+      body.sidebar-collapsed .brand-bar {
+        justify-content: center;
+        padding: 14px 10px 10px;
+      }
+
+      body.sidebar-collapsed .brand,
+      body.sidebar-collapsed .brand-name,
+      body.sidebar-collapsed .brand-logo,
+      body.sidebar-collapsed .nav-label,
+      body.sidebar-collapsed .count-badge,
+      body.sidebar-collapsed .group-title,
+      body.sidebar-collapsed .group-title-row .icon-button,
+      body.sidebar-collapsed .account-copy,
+      body.sidebar-collapsed .account-menu {
+        display: none;
+      }
+
+      body.sidebar-collapsed .brand-actions {
+        justify-content: center;
+      }
+
+      body.sidebar-collapsed .collapse-mark {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle svg {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle .toggle-logo {
+        display: block;
+      }
+
+      body.sidebar-collapsed #sidebarToggle:hover .toggle-logo,
+      body.sidebar-collapsed #sidebarToggle:focus-visible .toggle-logo {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle:hover svg,
+      body.sidebar-collapsed #sidebarToggle:focus-visible svg,
+      body.sidebar-collapsed #sidebarToggle:hover .expand-mark,
+      body.sidebar-collapsed #sidebarToggle:focus-visible .expand-mark {
+        display: block;
+      }
+
+      body.sidebar-collapsed .quick-actions {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 8px 10px 12px;
+      }
+
+      body.sidebar-collapsed .quick-action {
+        min-height: 40px;
+        border-radius: 10px;
+      }
+
+      body.sidebar-collapsed .left-scroll {
+        padding: 8px 8px 14px;
+      }
+
+      body.sidebar-collapsed .group {
+        margin-top: 12px;
+        padding-top: 12px;
+      }
+
+      body.sidebar-collapsed .group-title-row {
+        display: block;
+        height: 0;
+        padding: 0;
+      }
+
+      body.sidebar-collapsed .nav-item {
+        justify-content: center;
+        gap: 0;
+        min-height: 40px;
+        padding: 0;
+      }
+
+      body.sidebar-collapsed .recents-group {
+        display: none;
+      }
+
+      body.sidebar-collapsed .left-footer {
+        padding: 10px 8px;
+      }
+
+      body.sidebar-collapsed .account-button {
+        justify-content: center;
+        min-height: 40px;
+        padding: 4px;
+      }
+
+      @media (max-width: 980px) {
+        .discover-inner {
+          width: min(100% - 40px, 760px);
+          padding-top: 30px;
+        }
+
+        .discover-topbar {
+          align-items: flex-start;
+          flex-direction: row;
+        }
+
+        .discover-title {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .discover-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="left">
+        <div class="brand-bar">
+          <div class="brand">
+            <img class="brand-logo" src="../../logo/logo.webp" alt="Mindar logo" />
+            <span class="brand-name">Mindar</span>
+          </div>
+          <div class="brand-actions">
+            <button class="icon-button" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-pressed="false">
+              <img class="toggle-logo" src="../../logo/logo.webp" alt="" />
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8">
+                <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" />
+                <path class="collapse-mark" d="M9 4v16M15 9l-3 3 3 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+                <path class="expand-mark" d="M9 4v16M12 9l3 3-3 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <a class="quick-action" href="#" aria-label="New Note">
+            <svg class="quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
+              <path d="M12 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11A2.5 2.5 0 0 0 20 17.5V12" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M16.2 4.8a1.9 1.9 0 0 1 2.7 2.7l-7.6 7.6-3.3.9.9-3.3 7.3-7.9Z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a class="quick-action audio-action" href="#" aria-label="Record">
+            <svg class="quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="9" y="3.5" width="6" height="11" rx="3" />
+              <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21M8.8 21h6.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a class="quick-action" href="#" aria-label="Search">
+            <svg class="quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" stroke-linecap="round" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="left-scroll">
+          <section class="group primary-group">
+            <ul class="nav-list">
+              <li>
+                <a href="../Mindar_notes.html" class="nav-item">
+                  <span class="nav-symbol">✎</span>
+                  <span class="nav-label">Notes</span>
+                  <span class="count-badge">27</span>
+                </a>
+              </li>
+              <li>
+                <a href="../Mindar-Library.html" class="nav-item">
+                  <span class="nav-symbol">☰</span>
+                  <span class="nav-label">Library</span>
+                  <span class="count-badge">7</span>
+                </a>
+              </li>
+              <li>
+                <a href="../Mind-Assistant.html" class="nav-item">
+                  <span class="nav-symbol">✦</span>
+                  <span class="nav-label">Assistant</span>
+                </a>
+              </li>
+              <li>
+                <a href="../Mind-Automation.html" class="nav-item">
+                  <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M7 8h10M7 16h10M8 4v4M16 4v4M8 16v4M16 16v4" /><rect x="5" y="8" width="14" height="8" rx="2" /></svg>
+                  </span>
+                  <span class="nav-label">Automation</span>
+                </a>
+              </li>
+              <li>
+                <a href="../mind-discover.html" class="nav-item active">
+                  <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8" /><path d="m14.8 9.2-2 5-4.8 1.6 2-5 4.8-1.6Z" /></svg>
+                  </span>
+                  <span class="nav-label">Discover</span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="group recents-group">
+            <div class="group-title-row">
+              <div class="group-title">Recents</div>
+              <button class="icon-button" type="button" aria-label="Collapse recents">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+            </div>
+            <ul class="nav-list">
+              <li><a href="#" class="nav-item"><span class="project-icon p1">A</span><span class="nav-label">AI CRO Workspace</span></a></li>
+              <li><a href="#" class="nav-item"><span class="project-icon p2">L</span><span class="nav-label">Literature Review</span></a></li>
+              <li><a href="#" class="nav-item"><span class="project-icon p3">T</span><span class="nav-label">Trial Ops</span></a></li>
+              <li><a href="#" class="nav-item"><span class="project-icon p4">M</span><span class="nav-label">Market Signals</span></a></li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="left-footer">
+          <button class="account-button" type="button" aria-label="Account menu">
+            <div class="user-avatar">N</div>
+            <div class="account-copy">
+              <div class="user-name">nova-eve</div>
+              <div class="plan-line">Free</div>
+            </div>
+            <span class="account-menu" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 0 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a1.9 1.9 0 0 1-3.8 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a1.9 1.9 0 0 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a1.9 1.9 0 0 1 0-3.8h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a1.9 1.9 0 0 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a1.9 1.9 0 0 1 3.8 0v.2a1.6 1.6 0 0 0 1 1.5h.1a1.6 1.6 0 0 0 1.8-.3l.1-.1a1.9 1.9 0 0 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a1.9 1.9 0 0 1 0 3.8h-.2a1.6 1.6 0 0 0-1.5 1Z" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="center">
+        <section class="discover-workspace" aria-label="Mindar Discover">
+          <div class="discover-inner">
+            <div class="discover-topbar">
+              <div class="discover-title">
+                <h1>Discover</h1>
+                <nav class="discover-tabs" aria-label="Discover categories">
+                  <span class="discover-tab active">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v18M7 8h10M6 13h12M8 18h8" stroke-linecap="round" /></svg>
+                    Knowledge Base
+                  </span>
+                  <span class="discover-tab">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="7" width="14" height="12" rx="2" /><path d="M9 7V5h6v2M8 12h8M8 16h5" stroke-linecap="round" /></svg>
+                    Skills
+                  </span>
+                  <span class="discover-tab">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8.5 12h7M9 8.5 6 12l3 3.5M15 8.5l3 3.5-3 3.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    Connectors
+                  </span>
+                </nav>
+              </div>
+              <button class="profile-button" type="button" aria-label="Profile">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke-linecap="round" /></svg>
+              </button>
+            </div>
+
+            <div class="discover-search">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4 4" stroke-linecap="round" />
+              </svg>
+              Search knowledge bases
+            </div>
+
+            <section>
+              <div class="section-row">
+                <h2>Featured</h2>
+                <button class="quiet-action" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 12a8 8 0 1 1-2.35-5.65M20 4v6h-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  Refresh
+                </button>
+              </div>
+              <div class="discover-grid">
+                <a class="discover-card" href="#">
+                  <span class="tile-art car">易车</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Auto Knowledge Lab</strong><span class="verified">✓</span></span>
+                    <p>Vehicle specs, buying guides, brand stories, and long-tail owner questions.</p>
+                    <span class="discover-meta">63 subscribers | 729 entries | @Auto Lab</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art ai">AI</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>AI Frontier Board</strong><span class="verified">✓</span></span>
+                    <p>Research notes, product rankings, model updates, and applied AI signals.</p>
+                    <span class="discover-meta">288 subscribers | 371 entries | @AI Frontier</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art wind">Win.d</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Wind Market Notes</strong><span class="verified">✓</span></span>
+                    <p>Finance, market reports, company research, and quantitative reference material.</p>
+                    <span class="discover-meta">992 subscribers | 352 entries | @Wind</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art agent">Agent</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>AI Agent Knowledge Base</strong></span>
+                    <p>Agents, tool use, planning, workflows, and applied intelligent systems.</p>
+                    <span class="discover-meta">33k subscribers | 2,611 entries | @HuangWZ</span>
+                  </span>
+                </a>
+              </div>
+            </section>
+
+            <section class="content-block">
+              <div class="section-row">
+                <h2>Popular</h2>
+                <div class="category-tabs" aria-label="Popular categories">
+                  <span>All</span>
+                  <span>Technology</span>
+                  <span>Education</span>
+                  <span>Career</span>
+                  <span>Finance</span>
+                  <span>Industry</span>
+                  <span>Health</span>
+                  <span>Law</span>
+                  <span>Humanities</span>
+                  <span>Life</span>
+                </div>
+              </div>
+              <div class="discover-grid">
+                <a class="discover-card" href="#">
+                  <span class="tile-art portrait">人</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>One-person Company Playbook</strong></span>
+                    <p>Solo business, profit systems, operations, and repeatable founder workflows.</p>
+                    <span class="discover-meta">3,405 subscribers | 96 entries | @Zhang</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art book">Crowd</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Investor Wisdom Archive</strong></span>
+                    <p>Long-term investing, mental models, and public market research notes.</p>
+                    <span class="discover-meta">3,413 subscribers | 9,216 entries | @Marcin</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art note">醒</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Cognitive Awakening</strong></span>
+                    <p>Reading notes, thinking methods, cognitive tools, and reflective prompts.</p>
+                    <span class="discover-meta">14k subscribers | 312 entries | @Smart Matrix</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art graph">PBL</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>PBL Project Learning Cases</strong></span>
+                    <p>K12 project-based learning examples, prompts, rubrics, and classroom plans.</p>
+                    <span class="discover-meta">5,693 subscribers | 706 entries | @Aimee</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art note">说</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Sense-control Knowledge Base</strong></span>
+                    <p>Guides, standards, and industry references for regulated knowledge work.</p>
+                    <span class="discover-meta">4,219 subscribers | 7,657 entries | @SenseLab</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art">养生</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Daily Wellness</strong></span>
+                    <p>Health routines, food notes, habit building, and practical wellness knowledge.</p>
+                    <span class="discover-meta">6,239 subscribers | 9,434 entries | @Daily Health</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art book">佛史</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Buddhist Books Archive</strong></span>
+                    <p>History, literature, art, texts, and shared reading references.</p>
+                    <span class="discover-meta">8,785 subscribers | 1,830 entries | @World Library</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art red">小红书</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Creator Commerce Knowledge Base</strong></span>
+                    <p>Notes for creators, operators, and merchants building content-driven stores.</p>
+                    <span class="discover-meta">19k subscribers | 144 entries | @Miss Yan</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art dark">TIC</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Teaching Competition Archive</strong></span>
+                    <p>Teacher competitions, lesson plans, assessment cases, and training material.</p>
+                    <span class="discover-meta">6,684 subscribers | 263 entries | @Academic Desk</span>
+                  </span>
+                </a>
+                <a class="discover-card" href="#">
+                  <span class="tile-art neon">AI News</span>
+                  <span class="discover-card-copy">
+                    <span class="discover-card-title"><strong>Frontier AI Updates</strong></span>
+                    <p>Daily AI news, project releases, papers, tools, and model ecosystem signals.</p>
+                    <span class="discover-meta">25k subscribers | 1,204 entries | @AI Notes</span>
+                  </span>
+                </a>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const sidebarToggle = document.getElementById("sidebarToggle");
+
+      sidebarToggle.addEventListener("click", () => {
+        const collapsed = document.body.classList.toggle("sidebar-collapsed");
+
+        sidebarToggle.setAttribute("aria-pressed", String(collapsed));
+        sidebarToggle.setAttribute(
+          "aria-label",
+          collapsed ? "Expand sidebar" : "Collapse sidebar"
+        );
+      });
+    </script>
+  </body>
+</html>

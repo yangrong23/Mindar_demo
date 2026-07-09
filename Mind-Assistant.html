@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mindar Assistant</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fbfbfc;
+        --panel: #ffffff;
+        --line: #e6e7ea;
+        --line-strong: #d9dce1;
+        --text: #17181c;
+        --muted: #7b808a;
+        --soft: #f1f2f4;
+        --hover: #eceef1;
+        --active: #e4e7ec;
+        --badge: #e7e9ed;
+        --blue: #3b6fdc;
+        --green: #179c70;
+        --orange: #c56f2b;
+        --pink: #c83b73;
+        --purple: #7c54c7;
+        --sidebar-width: 272px;
+        --sidebar-collapsed-width: 64px;
+        --assistant-width: 360px;
+        --content-border: #e4e6eb;
+        --content-radius: 16px;
+        --content-shadow: 0 1px 2px rgba(24, 27, 34, 0.04);
+        --content-shadow-hover: 0 12px 28px rgba(24, 27, 34, 0.08);
+        --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.08);
+        --shadow-md: 0 8px 24px rgba(60, 64, 67, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        margin: 0;
+        height: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          "SF Pro Display",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+
+      svg {
+        display: block;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      .left,
+      .right {
+        background: var(--surface);
+      }
+
+      .left {
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .brand-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 14px 10px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .brand-logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        object-fit: contain;
+      }
+
+      .brand-name {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 9px;
+        color: #656b75;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .icon-button:hover {
+        background: var(--hover);
+      }
+
+      .expand-mark {
+        display: none;
+      }
+
+      .toggle-logo {
+        display: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        object-fit: contain;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 10px 14px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .quick-action {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: #424852;
+        text-decoration: none;
+      }
+
+      .quick-action::after {
+        position: absolute;
+        left: 50%;
+        bottom: -38px;
+        z-index: 20;
+        padding: 7px 10px;
+        border: 1px solid rgba(26, 28, 34, 0.1);
+        border-radius: 8px;
+        background: #17181c;
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(24, 27, 34, 0.16);
+        content: attr(data-tooltip);
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 4px);
+        transition:
+          opacity 140ms ease,
+          transform 140ms ease;
+        white-space: nowrap;
+      }
+
+      .quick-action:hover::after,
+      .quick-action:focus-visible::after {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      .quick-action:hover {
+        background: #fafafa;
+        border-color: var(--line-strong);
+      }
+
+      .quick-action.audio-action .quick-icon {
+        color: #d83b35;
+      }
+
+      .quick-action.audio-action:hover {
+        background: #fff7f6;
+        border-color: #efc4bf;
+      }
+
+      .quick-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .quick-symbol {
+        font-size: 20px;
+        font-weight: 650;
+        line-height: 1;
+      }
+
+      .nav-symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        color: #4f5661;
+        font-size: 16px;
+        font-weight: 600;
+        flex: 0 0 20px;
+      }
+
+      .left-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 8px 14px 14px;
+      }
+
+      .group {
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .group:first-child {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .group-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 8px 8px 12px;
+      }
+
+      .group-title {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .nav-list,
+      .meta-list {
+        display: grid;
+        gap: 2px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+
+      .nav-item,
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .nav-item:hover,
+      .meta-item:hover {
+        background: var(--hover);
+      }
+
+      .nav-item.active {
+        background: var(--active);
+        font-weight: 600;
+      }
+
+      .nav-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        color: #4f5661;
+        flex: 0 0 20px;
+      }
+
+      .nav-icon svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+      }
+
+      .nav-label {
+        min-width: 0;
+        flex: 1;
+        font-size: 15px;
+      }
+
+      .count-badge {
+        min-width: 18px;
+        padding: 0;
+        color: #8a9099;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1;
+        text-align: center;
+      }
+
+      .project-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 7px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 750;
+        flex: 0 0 20px;
+      }
+
+      .project-icon.p1 { background: var(--blue); }
+      .project-icon.p2 { background: var(--green); }
+      .project-icon.p3 { background: var(--orange); }
+      .project-icon.p4 { background: var(--pink); }
+
+      .left-footer {
+        flex: 0 0 auto;
+        padding: 10px 12px;
+        border-top: 1px solid var(--line);
+      }
+
+      .account-button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 48px;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .account-button:hover {
+        background: var(--hover);
+      }
+
+      .user-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: #5a73cf;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(44, 62, 120, 0.18);
+        flex: 0 0 34px;
+      }
+
+      .account-copy {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .user-name {
+        min-width: 0;
+        font-size: 14px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .plan-line {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+
+      .account-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        color: #858b96;
+        flex: 0 0 22px;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .center {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .nav-btn {
+        color: #606773;
+        font-size: 14px;
+      }
+
+      .top-tab {
+        display: inline-flex;
+        align-items: center;
+        min-width: 268px;
+        height: 50px;
+        padding: 0 16px;
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        background: #fff;
+        font-weight: 550;
+      }
+
+      .workspace {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+
+      .library-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 34px 34px 28px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .library-title h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .library-title p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .source-line {
+        margin-top: 6px;
+        color: #9aa0aa;
+        font-size: 13px;
+      }
+
+      .view-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .view-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 9px;
+        color: #606773;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .view-tab.active {
+        background: var(--soft);
+        color: var(--text);
+      }
+
+      .graph-area {
+        position: relative;
+        overflow: hidden;
+        background-image: radial-gradient(#1f2937 1px, transparent 1px);
+        background-size: 46px 46px;
+        background-color: #fff;
+      }
+
+      .graph-card {
+        position: absolute;
+        right: 18px;
+        top: 18px;
+        width: 190px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(24, 27, 34, 0.08);
+      }
+
+      .graph-card h3 {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .legend-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+      }
+
+      .legend-dot {
+        width: 13px;
+        height: 13px;
+        border-radius: 999px;
+      }
+
+      .node {
+        position: absolute;
+        display: grid;
+        place-items: center;
+      }
+
+      .node-dot {
+        width: 13px;
+        height: 13px;
+        border: 2px solid #15171c;
+        border-radius: 999px;
+      }
+
+      .node.large .node-dot {
+        width: 24px;
+        height: 24px;
+      }
+
+      .node span {
+        position: absolute;
+        top: 22px;
+        white-space: nowrap;
+        color: #8c93a0;
+        font-size: 10px;
+      }
+
+      .node.large span {
+        top: 29px;
+      }
+
+      .node-line {
+        position: absolute;
+        width: 170px;
+        height: 170px;
+        left: 48%;
+        top: 60%;
+        border: 1px solid rgba(82, 90, 104, 0.28);
+        border-radius: 50%;
+        transform: translate(-50%, -50%) rotate(-12deg);
+      }
+
+      .search-nodes {
+        position: absolute;
+        left: 50%;
+        bottom: 28px;
+        transform: translateX(-50%);
+        width: 310px;
+        height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 12px 34px rgba(24, 27, 34, 0.12);
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 44px;
+        text-align: center;
+      }
+
+      .right {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        border-left: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .right-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        height: 50px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .chat-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 650;
+      }
+
+      .assistant-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 14px 12px 18px;
+        background: #fff;
+      }
+
+      .assistant-intro {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 26px;
+      }
+
+      .assistant-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+        color: #383f49;
+      }
+
+      .assistant-intro h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .assistant-intro p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .side-section-title {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .prompt-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .knowledge-overview {
+        margin: 0 0 18px;
+      }
+
+      .knowledge-card {
+        position: relative;
+        overflow: hidden;
+        padding: 18px 18px 14px;
+        border: 1px solid #d8e7ff;
+        border-radius: 18px;
+        background:
+          radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.96), transparent 36%),
+          linear-gradient(180deg, #f4f9ff 0%, #f8fbff 58%, #fbfdff 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.92),
+          0 1px 0 rgba(54, 95, 145, 0.04);
+      }
+
+      .knowledge-card::before,
+      .knowledge-card::after {
+        position: absolute;
+        color: rgba(154, 166, 185, 0.075);
+        content: "Preview";
+        font-size: 21px;
+        font-weight: 760;
+        letter-spacing: 0.04em;
+        transform: rotate(-34deg);
+        pointer-events: none;
+      }
+
+      .knowledge-card::before {
+        left: 36px;
+        top: 88px;
+      }
+
+      .knowledge-card::after {
+        right: 28px;
+        top: 92px;
+      }
+
+      .knowledge-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .knowledge-card-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #252a33;
+        font-size: 16px;
+        font-weight: 780;
+        letter-spacing: -0.01em;
+      }
+
+      .knowledge-card-title .spark {
+        color: #9fc2ff;
+        font-size: 14px;
+      }
+
+      .knowledge-card-body {
+        display: flex;
+        min-height: 146px;
+        align-items: center;
+        justify-content: center;
+        color: #676f7c;
+        font-size: 13.5px;
+        line-height: 1.55;
+        text-align: center;
+        padding: 10px 8px 2px;
+      }
+
+      .knowledge-summary-tile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 54px;
+        margin-top: 10px;
+        padding: 0 13px;
+        border: 1px solid transparent;
+        border-radius: 15px;
+        background: #f5f6f8;
+        color: #252a33;
+        font-size: 14px;
+        font-weight: 720;
+      }
+
+      .knowledge-summary-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #2678ff;
+        color: #fff;
+        flex: 0 0 30px;
+      }
+
+      .prompt-card {
+        padding: 13px 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fbfbfc;
+      }
+
+      .prompt-card strong {
+        display: block;
+        font-size: 15px;
+      }
+
+      .prompt-card span {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .composer-wrap {
+        flex: 0 0 auto;
+        padding: 14px 12px 12px;
+        border-top: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .composer {
+        padding: 16px 16px 12px;
+        border: 2px solid #d4d7dc;
+        border-radius: 16px;
+        background: #fff;
+      }
+
+      .composer-input {
+        min-height: 48px;
+        color: #717784;
+        font-size: 14px;
+      }
+
+      .composer-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .composer-left,
+      .composer-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #707682;
+        font-size: 14px;
+      }
+
+      .circle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--soft);
+      }
+
+      body.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+      }
+
+      body.sidebar-collapsed .brand-bar {
+        justify-content: center;
+        padding: 14px 10px 10px;
+      }
+
+      body.sidebar-collapsed .brand {
+        display: none;
+      }
+
+      body.sidebar-collapsed .brand-actions {
+        justify-content: center;
+      }
+
+      body.sidebar-collapsed .brand-name,
+      body.sidebar-collapsed .brand-logo,
+      body.sidebar-collapsed .nav-label,
+      body.sidebar-collapsed .count-badge,
+      body.sidebar-collapsed .group-title,
+      body.sidebar-collapsed .group-title-row .icon-button,
+      body.sidebar-collapsed .account-copy,
+      body.sidebar-collapsed .account-menu {
+        display: none;
+      }
+
+      body.sidebar-collapsed .collapse-mark {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle svg {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle .toggle-logo {
+        display: block;
+      }
+
+      body.sidebar-collapsed #sidebarToggle:hover .toggle-logo,
+      body.sidebar-collapsed #sidebarToggle:focus-visible .toggle-logo {
+        display: none;
+      }
+
+      body.sidebar-collapsed #sidebarToggle:hover svg,
+      body.sidebar-collapsed #sidebarToggle:focus-visible svg,
+      body.sidebar-collapsed #sidebarToggle:hover .expand-mark,
+      body.sidebar-collapsed #sidebarToggle:focus-visible .expand-mark {
+        display: block;
+      }
+
+      body.sidebar-collapsed .quick-actions {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 8px 10px 12px;
+      }
+
+      body.sidebar-collapsed .quick-action {
+        min-height: 40px;
+        border-radius: 10px;
+      }
+
+      body.sidebar-collapsed .quick-action::after {
+        top: 50%;
+        bottom: auto;
+        left: calc(100% + 10px);
+        transform: translate(-4px, -50%);
+      }
+
+      body.sidebar-collapsed .quick-action:hover::after,
+      body.sidebar-collapsed .quick-action:focus-visible::after {
+        transform: translate(0, -50%);
+      }
+
+      body.sidebar-collapsed .left-scroll {
+        padding: 8px 8px 14px;
+      }
+
+      body.sidebar-collapsed .group {
+        margin-top: 12px;
+        padding-top: 12px;
+      }
+
+      body.sidebar-collapsed .group-title-row {
+        display: block;
+        height: 0;
+        padding: 0;
+      }
+
+      body.sidebar-collapsed .nav-item,
+      body.sidebar-collapsed .meta-item {
+        justify-content: center;
+        gap: 0;
+        min-height: 40px;
+        padding: 0;
+      }
+
+      body.sidebar-collapsed .recents-group {
+        display: none;
+      }
+
+      body.sidebar-collapsed .left-footer {
+        padding: 10px 8px;
+      }
+
+      body.sidebar-collapsed .account-button {
+        justify-content: center;
+        min-height: 40px;
+        padding: 4px;
+      }
+
+      body.sidebar-collapsed .user-avatar {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+      }
+
+      body.notes-page .shell {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+      }
+
+      body.notes-page.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+      }
+
+      body.notes-page.assistant-collapsed .shell {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 0;
+      }
+
+      body.notes-page.sidebar-collapsed.assistant-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) 0;
+      }
+
+      body.notes-page .center {
+        overflow: hidden;
+      }
+
+      .notes-workspace {
+        display: grid;
+        grid-template-columns: 304px minmax(0, 1fr);
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      .notes-list-panel {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .notes-list-head {
+        padding: 16px 12px 11px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .notes-head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .notes-head-row h1 {
+        margin: 0;
+        color: #17181c;
+        font-size: 21px;
+        font-weight: 720;
+        letter-spacing: -0.03em;
+      }
+
+      .notes-head-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .create-menu {
+        position: relative;
+      }
+
+      .create-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        color: #5f6672;
+        cursor: pointer;
+      }
+
+      .create-trigger:hover {
+        background: var(--hover);
+      }
+
+      .create-popover {
+        position: absolute;
+        top: 40px;
+        right: 0;
+        z-index: 31;
+        display: none;
+        width: 170px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 14px 32px rgba(24, 27, 34, 0.14);
+      }
+
+      .create-menu:hover .create-popover,
+      .create-menu:focus-within .create-popover {
+        display: grid;
+        gap: 2px;
+      }
+
+      .create-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: #343840;
+        font-size: 13px;
+        font-weight: 640;
+      }
+
+      .create-option:hover {
+        background: var(--soft);
+      }
+
+      .create-option.record {
+        color: #c9342f;
+      }
+
+      .filter-menu {
+        position: relative;
+      }
+
+      .filter-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        color: #5f6672;
+        cursor: pointer;
+      }
+
+      .filter-trigger:hover {
+        background: var(--hover);
+      }
+
+      .filter-popover {
+        position: absolute;
+        top: 40px;
+        right: 0;
+        z-index: 30;
+        display: none;
+        width: 184px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 14px 32px rgba(24, 27, 34, 0.14);
+      }
+
+      .filter-menu:hover .filter-popover,
+      .filter-menu:focus-within .filter-popover {
+        display: grid;
+        gap: 2px;
+      }
+
+      .filter-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: #3e434b;
+        font-size: 13px;
+        font-weight: 620;
+      }
+
+      .filter-option:hover,
+      .filter-option.active {
+        background: var(--soft);
+      }
+
+      .note-list {
+        display: grid;
+        flex: 1;
+        min-height: 0;
+        align-content: start;
+        gap: 2px;
+        overflow: auto;
+        padding: 8px 7px 18px;
+      }
+
+      .note-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 9px;
+        min-height: 68px;
+        padding: 8px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .note-row > span:last-child {
+        min-width: 0;
+        align-self: center;
+      }
+
+      .note-row:hover {
+        background: #f4f5f7;
+      }
+
+      .note-row.active {
+        border-color: #e0e3e8;
+        background: #f0f2f5;
+        color: var(--text);
+        box-shadow: none;
+      }
+
+      .note-row.active::before {
+        display: none;
+      }
+
+      .note-type {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 29px;
+        height: 29px;
+        border: 1px solid #e5ddcf;
+        border-radius: 9px;
+        background: #fff;
+        color: #6f7682;
+        margin-top: 1px;
+      }
+
+      .note-row.active .note-type {
+        border-color: #efd1cd;
+        background: #fff4f3;
+        color: #d83b35;
+      }
+
+      .note-title {
+        display: -webkit-box;
+        overflow: hidden;
+        max-width: 100%;
+        font-size: 13.5px;
+        font-weight: 680;
+        line-height: 1.28;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .note-row.active .note-title {
+        font-weight: 720;
+      }
+
+      .note-meta {
+        display: block;
+        margin-top: 4px;
+        overflow: hidden;
+        color: #8a9099;
+        font-size: 12px;
+        line-height: 1.32;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .note-row.active .note-meta {
+        color: #7d838d;
+      }
+
+      .note-detail {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        background: #fff;
+      }
+
+      .note-detail-inner {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 42px 52px 72px;
+      }
+
+      .note-topline {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .note-heading h1 {
+        margin: 0;
+        color: #111217;
+        font-size: 31px;
+        font-weight: 760;
+        letter-spacing: -0.03em;
+        line-height: 1.16;
+      }
+
+      .note-time {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 16px;
+        color: #7a808b;
+        font-size: 14px;
+        font-weight: 560;
+      }
+
+      .note-time span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .note-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .note-tabs {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        margin-top: 30px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .note-tab {
+        padding: 0 0 14px;
+        color: #757b86;
+        font-size: 15px;
+        font-weight: 680;
+      }
+
+      .note-tab.active {
+        color: #111217;
+        border-bottom: 2px solid #111217;
+      }
+
+      .speaker-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-top: 34px;
+        padding: 16px 18px;
+        border: 1px solid #cfe0ff;
+        border-radius: 10px;
+        background: #eef5ff;
+        color: #2f66d6;
+      }
+
+      .speaker-copy {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .speaker-copy strong {
+        display: block;
+        font-size: 15px;
+      }
+
+      .speaker-copy span {
+        display: block;
+        margin-top: 3px;
+        font-size: 13px;
+      }
+
+      .speaker-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        flex: 0 0 auto;
+      }
+
+      .register-button {
+        height: 34px;
+        padding: 0 14px;
+        border: 1px solid #a9cbff;
+        border-radius: 8px;
+        background: #eef6ff;
+        color: #2f66d6;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .note-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .tool-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: #626975;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .tool-button:hover {
+        background: var(--hover);
+      }
+
+      .tool-button.danger {
+        color: #e1433c;
+      }
+
+      .tool-button.live {
+        border-color: #cfe3d8;
+        color: #1d7d58;
+      }
+
+      .tool-symbol {
+        color: #4f5661;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .more-menu {
+        position: relative;
+      }
+
+      .more-popover {
+        position: absolute;
+        top: 40px;
+        right: 0;
+        z-index: 28;
+        display: none;
+        width: 150px;
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 14px 32px rgba(24, 27, 34, 0.14);
+      }
+
+      .more-menu:hover .more-popover,
+      .more-menu:focus-within .more-popover {
+        display: grid;
+        gap: 2px;
+      }
+
+      .more-option {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: #3e434b;
+        font-size: 13px;
+        font-weight: 640;
+      }
+
+      .more-option:hover {
+        background: var(--soft);
+      }
+
+      .more-option.danger {
+        color: #e1433c;
+      }
+
+      body.notes-page .right {
+        overflow: hidden;
+      }
+
+      body.notes-page.assistant-collapsed .right {
+        display: none;
+      }
+
+      .assistant-fab {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: #343840;
+        box-shadow: 0 12px 30px rgba(24, 27, 34, 0.16);
+        cursor: pointer;
+      }
+
+      body.notes-page.assistant-collapsed .assistant-fab {
+        display: inline-flex;
+      }
+
+      .note-content {
+        margin-top: 42px;
+        color: #454950;
+        font-size: 18px;
+        line-height: 1.85;
+      }
+
+      .note-content p {
+        margin: 0 0 22px;
+      }
+
+      .note-content ul {
+        display: grid;
+        gap: 14px;
+        margin: 24px 0 0;
+        padding-left: 28px;
+      }
+
+      .note-content li::marker {
+        color: #cfd4dc;
+      }
+
+      body.assistant-page .shell {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      }
+
+      body.assistant-page.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+      }
+
+      body.assistant-page .right,
+      body.assistant-page .assistant-fab,
+      body.assistant-page .notes-workspace {
+        display: none !important;
+      }
+
+      body.assistant-page .center {
+        background: #fff;
+      }
+
+      .assistant-home {
+        position: relative;
+        display: block;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .task-list-trigger {
+        position: absolute;
+        left: 14px;
+        top: 16px;
+        z-index: 21;
+      }
+
+      .assistant-home.task-list-open .task-list-trigger {
+        display: none;
+      }
+
+      .history-panel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        width: 292px;
+        height: 100%;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        background: #fff;
+        box-shadow: 18px 0 46px rgba(24, 27, 34, 0.08);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(-10px);
+        transform-origin: top left;
+        transition:
+          opacity 150ms ease,
+          transform 150ms ease;
+      }
+
+      .assistant-home.task-list-open .history-panel {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+      }
+
+      .history-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 58px;
+        padding: 0 14px 0 18px;
+      }
+
+      .history-title {
+        color: #252932;
+        font-size: 15px;
+        font-weight: 720;
+        letter-spacing: -0.01em;
+      }
+
+      .history-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .history-search {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 38px;
+        margin: 0 14px 12px;
+        padding: 0 12px;
+        border: 1px solid #eceef1;
+        border-radius: 10px;
+        background: #fff;
+        color: #9297a0;
+        font-size: 13px;
+      }
+
+      .history-list {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 4px 10px 18px;
+      }
+
+      .history-group-label {
+        padding: 13px 8px 7px;
+        color: #9aa0a9;
+        font-size: 11px;
+        font-weight: 760;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .history-item {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr);
+        gap: 9px;
+        padding: 9px 9px;
+        border-radius: 10px;
+        color: #3b4048;
+      }
+
+      .history-item:hover {
+        background: #f0f2f5;
+      }
+
+      .history-item.active {
+        background: #eceff3;
+      }
+
+      .history-item-icon {
+        display: inline-flex;
+        justify-content: center;
+        padding-top: 2px;
+        color: #9aa0aa;
+      }
+
+      .history-item strong {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        color: #343840;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.32;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .history-item span {
+        display: block;
+        margin-top: 4px;
+        color: #9aa0a9;
+        font-size: 12px;
+        font-weight: 560;
+      }
+
+      .assistant-page-actions {
+        position: absolute;
+        top: 16px;
+        right: 22px;
+        z-index: 5;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .assistant-action {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 34px;
+        width: 34px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        color: #4f5661;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.04);
+      }
+
+      .assistant-action.primary {
+        border-color: var(--line);
+        background: #fff;
+        color: #4f5661;
+      }
+
+      .assistant-action::after {
+        position: absolute;
+        left: 50%;
+        top: calc(100% + 8px);
+        z-index: 30;
+        padding: 7px 10px;
+        border: 1px solid rgba(26, 28, 34, 0.1);
+        border-radius: 8px;
+        background: #17181c;
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(24, 27, 34, 0.16);
+        content: attr(data-tip);
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 4px);
+        transition:
+          opacity 140ms ease,
+          transform 140ms ease;
+        white-space: nowrap;
+      }
+
+      .assistant-action:hover::after,
+      .assistant-action:focus-visible::after {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      .assistant-stage {
+        min-width: 0;
+        height: 100%;
+        overflow: auto;
+        padding: 11vh 44px 88px;
+      }
+
+      .assistant-kicker,
+      .agent-header,
+      .assistant-home .chat-composer,
+      .prompt-tabs,
+      .prompt-list-large {
+        width: min(820px, 100%);
+        margin-right: auto;
+        margin-left: auto;
+      }
+
+      .assistant-kicker {
+        margin-bottom: 40px;
+        color: #20242b;
+        font-size: 36px;
+        font-weight: 760;
+        letter-spacing: -0.035em;
+        line-height: 1.12;
+        text-align: center;
+      }
+
+      .agent-header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+        margin-bottom: 24px;
+      }
+
+      .agent-profile {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .agent-avatar {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 50px;
+        height: 50px;
+        border: 1px solid #e4e6ea;
+        border-radius: 13px;
+        background: #fff;
+        flex: 0 0 50px;
+      }
+
+      .agent-avatar img {
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+      }
+
+      .agent-avatar .agent-initial {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #eef2ff;
+        color: #3b6fdc;
+        font-size: 16px;
+        font-weight: 760;
+      }
+
+      .agent-avatar .agent-initial.green { background: #e9f7f0; color: #179c70; }
+      .agent-avatar .agent-initial.orange { background: #fff2e8; color: #c56f2b; }
+      .agent-avatar .agent-initial.purple { background: #f2eeff; color: #7c54c7; }
+      .agent-avatar .agent-initial.pink { background: #fff0f5; color: #c83b73; }
+      .agent-avatar .agent-initial.dark { background: #eef0f3; color: #30343b; }
+
+      .agent-copy {
+        min-width: 0;
+      }
+
+      .agent-copy h1 {
+        margin: 0;
+        color: #1d2026;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .agent-copy p {
+        max-width: 520px;
+        margin: 5px 0 0;
+        overflow: hidden;
+        color: #7f858f;
+        font-size: 13px;
+        line-height: 1.35;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .agent-switch {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 38px;
+        padding: 0 10px 0 12px;
+        border: 1px solid #dbdde2;
+        border-radius: 999px;
+        background: #fff;
+        color: #2d3138;
+        box-shadow: 0 2px 8px rgba(24, 27, 34, 0.04);
+        font-size: 13px;
+        font-weight: 560;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          border-color 140ms ease,
+          background 140ms ease,
+          box-shadow 140ms ease;
+      }
+
+      .agent-switch:hover,
+      .assistant-home.picker-open .agent-switch {
+        border-color: #cfd3da;
+        background: #fbfbfc;
+        box-shadow: 0 8px 22px rgba(24, 27, 34, 0.08);
+      }
+
+      .agent-switch:focus {
+        outline: none;
+      }
+
+      .agent-switch:focus-visible {
+        border-color: #cfd3da;
+        box-shadow: 0 0 0 3px rgba(59, 111, 220, 0.12);
+      }
+
+      .agent-stack {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .agent-stack span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 23px;
+        height: 23px;
+        margin-left: -7px;
+        border: 2px solid #fff;
+        border-radius: 999px;
+        background: #f3f5f7;
+        color: #24282f;
+        font-size: 11px;
+        font-weight: 780;
+      }
+
+      .agent-stack span:first-child {
+        margin-left: 0;
+      }
+
+      .agent-stack .blue {
+        background: #bce9f8;
+      }
+
+      .agent-stack .orange {
+        background: #ffc8a8;
+      }
+
+      .assistant-picker {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        z-index: 36;
+        width: min(680px, calc(100vw - 360px));
+        padding: 14px;
+        border: 1px solid var(--content-border);
+        border-radius: calc(var(--content-radius) + 2px);
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 22px 54px rgba(24, 27, 34, 0.13);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-6px) scale(0.985);
+        transform-origin: top right;
+        transition:
+          opacity 150ms ease,
+          transform 150ms ease;
+      }
+
+      .assistant-home.picker-open .assistant-picker {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+      }
+
+      .assistant-picker-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 2px 4px 12px;
+      }
+
+      .assistant-picker-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #7b808a;
+        cursor: pointer;
+        flex: 0 0 auto;
+      }
+
+      .assistant-picker-close:hover {
+        background: #f0f2f5;
+        color: #2f343c;
+      }
+
+      .assistant-picker-title {
+        color: #252932;
+        font-size: 14px;
+        font-weight: 720;
+        letter-spacing: -0.01em;
+      }
+
+      .assistant-picker-subtitle {
+        margin-top: 3px;
+        color: #8b9099;
+        font-size: 12.5px;
+        font-weight: 520;
+      }
+
+      .assistant-picker-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .assistant-card {
+        display: flex;
+        min-width: 0;
+        min-height: 168px;
+        flex-direction: column;
+        align-items: center;
+        padding: 16px 14px 14px;
+        border: 1px solid #eceef1;
+        border-radius: var(--content-radius);
+        background: #fff;
+        color: inherit;
+        cursor: pointer;
+        text-align: center;
+        transition:
+          border-color 140ms ease,
+          background 140ms ease,
+          box-shadow 140ms ease,
+          transform 140ms ease;
+      }
+
+      .assistant-card:hover {
+        border-color: #d9dce2;
+        background: #fbfbfc;
+        box-shadow: var(--content-shadow-hover);
+        transform: translateY(-1px);
+      }
+
+      .assistant-card.active {
+        border-color: #cbd8ff;
+        background: #f7f9ff;
+      }
+
+      .assistant-card-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 15px;
+        background: #eef2ff;
+        color: #3b6fdc;
+        font-size: 18px;
+        font-weight: 760;
+        flex: 0 0 auto;
+      }
+
+      .assistant-card-avatar.green { background: #e9f7f0; color: #179c70; }
+      .assistant-card-avatar.orange { background: #fff2e8; color: #c56f2b; }
+      .assistant-card-avatar.purple { background: #f2eeff; color: #7c54c7; }
+      .assistant-card-avatar.pink { background: #fff0f5; color: #c83b73; }
+      .assistant-card-avatar.dark { background: #eef0f3; color: #30343b; }
+
+      .assistant-card h3 {
+        margin: 12px 0 0;
+        color: #1f232a;
+        font-size: 14.5px;
+        font-weight: 730;
+        letter-spacing: -0.02em;
+      }
+
+      .assistant-card p {
+        display: -webkit-box;
+        min-height: 38px;
+        margin: 7px 0 13px;
+        overflow: hidden;
+        color: #7f858f;
+        font-size: 12.5px;
+        line-height: 1.5;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .assistant-card-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        min-height: 32px;
+        margin-top: auto;
+        border-radius: 999px;
+        background: #edf8f3;
+        color: #179c70;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .assistant-card-action svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .assistant-home .chat-composer {
+        overflow: hidden;
+      }
+
+      #historyToggle {
+        position: relative;
+      }
+
+      .project-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 16px;
+        border-top: 1px solid #f0f1f3;
+        background: #fafafa;
+        color: #737780;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .prompt-tabs {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin: 28px auto 14px;
+        padding: 0 6px;
+        color: #858990;
+        font-size: 14px;
+        font-weight: 640;
+      }
+
+      .prompt-tab {
+        padding: 10px 0;
+        white-space: nowrap;
+      }
+
+      .prompt-tab.active {
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: #f3f3f4;
+        color: #292d34;
+      }
+
+      .prompt-list-large {
+        padding: 0 6px;
+      }
+
+      .prompt-row-large {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        min-height: 56px;
+        border-bottom: 1px solid #eeeeef;
+        color: #83878e;
+        font-size: 14.5px;
+        line-height: 1.35;
+      }
+
+      .prompt-row-large span:first-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .prompt-arrow {
+        color: #aeb2b8;
+        font-size: 20px;
+        flex: 0 0 auto;
+      }
+
+      @media (max-width: 1440px) {
+        :root {
+          --assistant-width: 320px;
+        }
+
+        .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.sidebar-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.notes-page .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.notes-page.sidebar-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) var(--assistant-width);
+        }
+
+        body.notes-page.assistant-collapsed .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 0;
+        }
+
+        body.notes-page.sidebar-collapsed.assistant-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr) 0;
+        }
+
+        .notes-workspace {
+          grid-template-columns: 280px minmax(0, 1fr);
+        }
+      }
+
+      @media (max-width: 1200px) {
+        .shell {
+          grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        }
+
+        body.sidebar-collapsed .shell {
+          grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+        }
+
+        .right {
+          display: none;
+        }
+
+        .notes-workspace {
+          grid-template-columns: 280px minmax(0, 1fr);
+        }
+
+        .note-detail-inner {
+          padding: 36px 34px 64px;
+        }
+      }
+    </style>
+  </head>
+  <body class="assistant-page">
+    <div class="shell">
+      <aside class="left" data-shared-left></aside>
+
+      <main class="center">
+        <section class="assistant-home" aria-label="Mindar Assistant">
+          <button class="icon-button task-list-trigger" id="taskListTrigger" type="button" aria-label="Open task list">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M4 6h16M4 12h12M4 18h16" stroke-linecap="round" />
+            </svg>
+          </button>
+          <aside class="history-panel" aria-label="Task list">
+            <div class="history-head">
+              <div class="history-title">Task list</div>
+              <div class="history-actions">
+                <button class="icon-button" id="historyToggle" type="button" aria-label="Close task list" aria-pressed="false">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M4 6h16M4 12h12M4 18h16" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="history-search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4 4" stroke-linecap="round" />
+              </svg>
+              Search conversations
+            </div>
+
+            <div class="history-list">
+              <div class="history-group-label">Today</div>
+              <div class="history-item active">
+                <span class="history-item-icon">✦</span>
+                <span>
+                  <strong>Library strategy brief</strong>
+                  <span>11:24</span>
+                </span>
+              </div>
+              <div class="history-item">
+                <span class="history-item-icon">☰</span>
+                <span>
+                  <strong>Compare selected sources</strong>
+                  <span>10:08</span>
+                </span>
+              </div>
+
+              <div class="history-group-label">Yesterday</div>
+              <div class="history-item">
+                <span class="history-item-icon">✎</span>
+                <span>
+                  <strong>Turn meeting notes into tasks</strong>
+                  <span>Yesterday</span>
+                </span>
+              </div>
+              <div class="history-item">
+                <span class="history-item-icon">⌁</span>
+                <span>
+                  <strong>Research automation plan</strong>
+                  <span>Yesterday</span>
+                </span>
+              </div>
+
+              <div class="history-group-label">Recent</div>
+              <div class="history-item">
+                <span class="history-item-icon">□</span>
+                <span>
+                  <strong>Summarize product feedback</strong>
+                  <span>Jul 1</span>
+                </span>
+              </div>
+              <div class="history-item">
+                <span class="history-item-icon">◇</span>
+                <span>
+                  <strong>Build launch checklist</strong>
+                  <span>Jun 29</span>
+                </span>
+              </div>
+            </div>
+          </aside>
+
+          <div class="assistant-page-actions" aria-label="Assistant actions">
+            <button class="assistant-action primary" type="button" aria-label="New task" title="New task" data-tip="New task">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button class="assistant-action" type="button" aria-label="Share" title="Share" data-tip="Share">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="7" cy="12" r="2" />
+                <circle cx="17" cy="6" r="2" />
+                <circle cx="17" cy="18" r="2" />
+                <path d="M8.8 11 15.2 7M8.8 13 15.2 17" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button class="assistant-action icon-only" type="button" aria-label="Settings" title="Settings" data-tip="Settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 0 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a1.9 1.9 0 0 1-3.8 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a1.9 1.9 0 0 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a1.9 1.9 0 0 1 0-3.8h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a1.9 1.9 0 0 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a1.9 1.9 0 0 1 3.8 0v.2a1.6 1.6 0 0 0 1 1.5h.1a1.6 1.6 0 0 0 1.8-.3l.1-.1a1.9 1.9 0 0 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a1.9 1.9 0 0 1 0 3.8h-.2a1.6 1.6 0 0 0-1.5 1Z" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="assistant-stage">
+            <div class="assistant-kicker">Let your knowledge work for you.</div>
+            <div class="agent-header">
+              <div class="agent-profile">
+                <div class="agent-avatar" aria-hidden="true">
+                  <img src="./logo/logo.webp" alt="" />
+                </div>
+                <div class="agent-copy">
+                  <h1 id="activeAgentName">Mindar Assistant</h1>
+                  <p id="activeAgentDescription">Research, organize, and turn your notes and libraries into useful next steps.</p>
+                </div>
+              </div>
+
+              <button class="agent-switch" id="agentSwitch" type="button" aria-haspopup="dialog" aria-expanded="false">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M7 7h11M7 17h11M10 4 7 7l3 3M14 14l3 3-3 3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Switch assistant
+                <span class="agent-stack" aria-hidden="true">
+                  <span>A</span>
+                  <span class="blue">●</span>
+                  <span class="orange">☻</span>
+                </span>
+              </button>
+
+              <div class="assistant-picker" id="assistantPicker" role="dialog" aria-label="Choose assistant">
+                <div class="assistant-picker-head">
+                  <div>
+                    <div class="assistant-picker-title">Choose an assistant</div>
+                    <div class="assistant-picker-subtitle">Specialized agents for research, synthesis, and knowledge workflows.</div>
+                  </div>
+                  <button class="assistant-picker-close" id="assistantPickerClose" type="button" aria-label="Close assistant picker">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="assistant-picker-grid">
+                  <button class="assistant-card active" type="button" data-agent-name="Mindar Assistant" data-agent-description="Research, organize, and turn your notes and libraries into useful next steps." data-agent-initial="" data-agent-tone="logo">
+                    <span class="assistant-card-avatar">
+                      <img src="./logo/logo.webp" alt="" style="width:34px;height:34px;object-fit:contain;" />
+                    </span>
+                    <h3>Mindar Assistant</h3>
+                    <p>General-purpose knowledge work across notes, libraries, planning, and synthesis.</p>
+                    <span class="assistant-card-action">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M4 5h16v11H8l-4 4V5Z" stroke-linejoin="round" />
+                        <path d="M12 8v5M9.5 10.5h5" stroke-linecap="round" />
+                      </svg>
+                      Select
+                    </span>
+                  </button>
+                  <button class="assistant-card" type="button" data-agent-name="Research Analyst" data-agent-description="Reads sources, compares claims, and turns fragmented material into grounded briefs." data-agent-initial="R" data-agent-tone="green">
+                    <span class="assistant-card-avatar green">R</span>
+                    <h3>Research Analyst</h3>
+                    <p>Reads sources, compares claims, and turns fragmented material into grounded briefs.</p>
+                    <span class="assistant-card-action">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M4 5h16v11H8l-4 4V5Z" stroke-linejoin="round" />
+                        <path d="M12 8v5M9.5 10.5h5" stroke-linecap="round" />
+                      </svg>
+                      Select
+                    </span>
+                  </button>
+                  <button class="assistant-card" type="button" data-agent-name="Automation Planner" data-agent-description="Finds repeatable knowledge workflows and drafts triggers, tasks, and follow-ups." data-agent-initial="A" data-agent-tone="orange">
+                    <span class="assistant-card-avatar orange">A</span>
+                    <h3>Automation Planner</h3>
+                    <p>Finds repeatable knowledge workflows and drafts triggers, tasks, and follow-ups.</p>
+                    <span class="assistant-card-action">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M4 5h16v11H8l-4 4V5Z" stroke-linejoin="round" />
+                        <path d="M12 8v5M9.5 10.5h5" stroke-linecap="round" />
+                      </svg>
+                      Select
+                    </span>
+                  </button>
+                  <button class="assistant-card" type="button" data-agent-name="Writing Partner" data-agent-description="Shapes messy notes into memos, outlines, updates, and polished drafts." data-agent-initial="W" data-agent-tone="purple">
+                    <span class="assistant-card-avatar purple">W</span>
+                    <h3>Writing Partner</h3>
+                    <p>Shapes messy notes into memos, outlines, updates, and polished long-form drafts.</p>
+                    <span class="assistant-card-action">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M4 5h16v11H8l-4 4V5Z" stroke-linejoin="round" />
+                        <path d="M12 8v5M9.5 10.5h5" stroke-linecap="round" />
+                      </svg>
+                      Select
+                    </span>
+                  </button>
+                  <button class="assistant-card" type="button" data-agent-name="Product Thinker" data-agent-description="Connects user feedback, market signals, and decisions into product direction." data-agent-initial="P" data-agent-tone="pink">
+                    <span class="assistant-card-avatar pink">P</span>
+                    <h3>Product Thinker</h3>
+                    <p>Connects user feedback, market signals, and decisions into product direction.</p>
+                    <span class="assistant-card-action">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M4 5h16v11H8l-4 4V5Z" stroke-linejoin="round" />
+                        <path d="M12 8v5M9.5 10.5h5" stroke-linecap="round" />
+                      </svg>
+                      Select
+                    </span>
+                  </button>
+                  <button class="assistant-card" type="button" data-agent-name="Coder" data-agent-description="Helps reason through implementation notes, bugs, architecture, and developer handoff." data-agent-initial="C" data-agent-tone="dark">
+                    <span class="assistant-card-avatar dark">C</span>
+                    <h3>Coder</h3>
+                    <p>Helps reason through implementation notes, bugs, architecture, and developer handoff.</p>
+                    <span class="assistant-card-action">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M4 5h16v11H8l-4 4V5Z" stroke-linejoin="round" />
+                        <path d="M12 8v5M9.5 10.5h5" stroke-linecap="round" />
+                      </svg>
+                      Select
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="chat-composer">
+              <div class="composer-input">Ask anything, create anything - use @ to reference sources...</div>
+              <div class="composer-footer">
+                <span class="composer-context"><span class="composer-context-dot" aria-hidden="true"></span>All sources</span>
+                <button class="send-button" type="button" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+              </div>
+            </div>
+
+            <div class="prompt-tabs" aria-label="Prompt categories">
+              <div class="prompt-tab">Quick start</div>
+              <div class="prompt-tab active">Research</div>
+              <div class="prompt-tab">Productivity</div>
+              <div class="prompt-tab">Knowledge Work</div>
+              <div class="prompt-tab">Automation</div>
+            </div>
+
+            <div class="prompt-list-large">
+              <div class="prompt-row-large">
+                <span>Compare the latest notes and surface what changed.</span>
+                <span class="prompt-arrow">↗</span>
+              </div>
+              <div class="prompt-row-large">
+                <span>Find source gaps, contradictions, and weak claims.</span>
+                <span class="prompt-arrow">↗</span>
+              </div>
+              <div class="prompt-row-large">
+                <span>Turn this library into a decision-ready brief.</span>
+                <span class="prompt-arrow">↗</span>
+              </div>
+              <div class="prompt-row-large">
+                <span>Extract follow-ups from recent recordings and notes.</span>
+                <span class="prompt-arrow">↗</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="notes-workspace">
+          <aside class="notes-list-panel">
+            <div class="notes-list-head">
+              <div class="notes-head-row">
+                <h1>Notes</h1>
+                <div class="notes-head-actions">
+                  <div class="filter-menu">
+                    <button class="filter-trigger" type="button" aria-label="Filter notes">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M4 5h16l-6 7v5l-4 2v-7L4 5Z" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <div class="filter-popover">
+                      <div class="filter-option active">All <span>✓</span></div>
+                      <div class="filter-option">Created by me</div>
+                      <div class="filter-option">Shared with me</div>
+                      <div class="filter-option">Recording</div>
+                      <div class="filter-option">Favorites</div>
+                    </div>
+                  </div>
+                  <div class="create-menu">
+                    <button class="create-trigger" type="button" aria-label="Create note">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                      </svg>
+                    </button>
+                    <div class="create-popover">
+                      <div class="create-option">
+                        <span>✎</span>
+                        New note
+                      </div>
+                      <div class="create-option record">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                          <rect x="9" y="3.5" width="6" height="11" rx="3" />
+                          <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21" stroke-linecap="round" />
+                        </svg>
+                        Record
+                      </div>
+                      <div class="create-option">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                          <path d="M12 4v10M8 10l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M5 19h14" stroke-linecap="round" />
+                        </svg>
+                        Import
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="note-list">
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="9" y="3.5" width="6" height="11" rx="3" />
+                    <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Confirm whether the other side can hear audio</span>
+                  <span class="note-meta">9h ago · 12s</span>
+                </span>
+              </a>
+              <a class="note-row active" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="9" y="3.5" width="6" height="11" rx="3" />
+                    <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Figma collaboration platform efficiency review</span>
+                  <span class="note-meta">9h ago · 1m</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="5" width="16" height="13" rx="2" />
+                    <path d="M9 21h6M12 18v3" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">The real truth about my parents</span>
+                  <span class="note-meta">9h ago · 4s</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="5" width="16" height="13" rx="2" />
+                    <path d="M9 21h6M12 18v3" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Recording...</span>
+                  <span class="note-meta">9h ago</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="5" width="16" height="13" rx="2" />
+                    <path d="M9 21h6M12 18v3" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Recording...</span>
+                  <span class="note-meta">9h ago</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="5" width="16" height="13" rx="2" />
+                    <path d="M9 21h6M12 18v3" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Short repeated conversation without content</span>
+                  <span class="note-meta">2d ago · 1m</span>
+                </span>
+              </a>
+              <a class="note-row" href="#">
+                <span class="note-type">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M6 4h8l4 4v12H6V4Z" stroke-linejoin="round" />
+                    <path d="M14 4v5h5M9 13h6M9 16h4" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="note-title">Accelerating MVP delivery through team coordination</span>
+                  <span class="note-meta">Apr 25 · 7m</span>
+                </span>
+              </a>
+            </div>
+          </aside>
+
+          <article class="note-detail">
+            <div class="note-detail-inner">
+              <div class="note-topline">
+                <div class="note-heading">
+                  <h1>Figma collaboration platform efficiency review</h1>
+                  <div class="note-time">
+                    <span>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="8" />
+                        <path d="M12 8v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      01:15
+                    </span>
+                    <span>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="4" y="5" width="16" height="15" rx="2" />
+                        <path d="M8 3v4M16 3v4M4 10h16" stroke-linecap="round" />
+                      </svg>
+                      2026/7/2 23:04
+                    </span>
+                    <span>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="9" y="3.5" width="6" height="11" rx="3" />
+                        <path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21" stroke-linecap="round" />
+                      </svg>
+                      Source · Recording
+                    </span>
+                  </div>
+                  <div class="note-header-actions">
+                    <button class="tool-button" type="button">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" stroke-linejoin="round" />
+                      </svg>
+                      Customize
+                    </button>
+                    <button class="tool-button" type="button">
+                      <span class="tool-symbol">☰</span>
+                      Add to Library
+                    </button>
+                    <button class="tool-button live" type="button">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 20V9" stroke-linecap="round" />
+                        <path d="M12 13c-4.5 0-7-2.5-7-7 4.5 0 7 2.5 7 7Z" stroke-linejoin="round" />
+                        <path d="M12 11c4.5 0 7-2.5 7-7-4.5 0-7 2.5-7 7Z" stroke-linejoin="round" />
+                        <path d="M8 20h8" stroke-linecap="round" />
+                      </svg>
+                      Make live
+                    </button>
+                    <button class="tool-button" type="button">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="7" cy="12" r="2" />
+                        <circle cx="17" cy="6" r="2" />
+                        <circle cx="17" cy="18" r="2" />
+                        <path d="M8.8 11 15.2 7M8.8 13 15.2 17" stroke-linecap="round" />
+                      </svg>
+                      Share & Export
+                    </button>
+                    <div class="more-menu">
+                      <button class="tool-button" type="button" aria-label="More actions">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-linecap="round" />
+                        </svg>
+                      </button>
+                      <div class="more-popover">
+                        <div class="more-option">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="m12 4 2.3 4.7 5.2.8-3.8 3.7.9 5.2L12 16l-4.6 2.4.9-5.2-3.8-3.7 5.2-.8L12 4Z" stroke-linejoin="round" />
+                          </svg>
+                          Favorite
+                        </div>
+                        <div class="more-option danger">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M5 7h14M10 11v6M14 11v6M8 7l1-3h6l1 3M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                          Delete
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <nav class="note-tabs" aria-label="Note views">
+                <div class="note-tab active">Summary</div>
+                <div class="note-tab">Transcript</div>
+                <div class="note-tab">Chat</div>
+                <div class="note-tab">Notes</div>
+                <div class="note-tab">Action Items</div>
+              </nav>
+
+              <div class="speaker-banner">
+                <div class="speaker-copy">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="9" cy="8" r="3" />
+                    <path d="M3.8 19a5.2 5.2 0 0 1 10.4 0M16 11a2.6 2.6 0 1 0 0-5.2M18 19a4.4 4.4 0 0 0-3.2-4.2" stroke-linecap="round" />
+                  </svg>
+                  <span>
+                    <strong>Save speaker ID</strong>
+                    <span>Name speakers now so Mindar can recognize them in future recordings.</span>
+                  </span>
+                </div>
+                <div class="speaker-actions">
+                  <button class="register-button" type="button">Register speaker</button>
+                  <span>×</span>
+                </div>
+              </div>
+
+              <div class="note-content">
+                <p>
+                  Figma is a browser-based interface design and collaboration platform that centralizes design,
+                  prototyping, review, and developer handoff in one shared workspace. The platform improves team
+                  efficiency by keeping feedback, design systems, and implementation references connected to the same source of truth.
+                </p>
+                <ul>
+                  <li>Components and variables make reusable design systems easier to maintain and keep visual decisions consistent.</li>
+                  <li>Real-time collaboration lets designers, product managers, and engineers work in the same file without handoff delays.</li>
+                  <li>Auto layout helps interfaces adapt as content changes, reducing repetitive layout cleanup.</li>
+                  <li>Developer handoff keeps specs, assets, and implementation details available directly from the design file.</li>
+                  <li>Design systems improve traceability by connecting files, components, and shared patterns across a team.</li>
+                  <li>Async feedback happens directly on the canvas, so teams avoid switching between too many external tools.</li>
+                  <li>End-to-end workflow support means ideation, design, review, and delivery can stay in one platform.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+      <aside class="right" data-shared-assistant></aside>
+    </div>
+    <div data-shared-assistant-fab></div>
+    <script src="shared-layout.js"></script>
+    <script>
+      const assistantHome = document.querySelector(".assistant-home");
+      const historyToggle = document.getElementById("historyToggle");
+      const taskListTrigger = document.getElementById("taskListTrigger");
+      const historyPanel = document.querySelector(".history-panel");
+      const agentSwitch = document.getElementById("agentSwitch");
+      const assistantPicker = document.getElementById("assistantPicker");
+      const assistantPickerClose = document.getElementById("assistantPickerClose");
+      const activeAgentName = document.getElementById("activeAgentName");
+      const activeAgentDescription = document.getElementById("activeAgentDescription");
+      const agentAvatar = document.querySelector(".agent-avatar");
+
+      const closeTaskList = () => {
+        if (!assistantHome || !historyToggle) return;
+        assistantHome.classList.remove("task-list-open");
+        historyToggle.setAttribute("aria-pressed", "false");
+      };
+
+      taskListTrigger?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        assistantHome.classList.add("task-list-open");
+        historyToggle.setAttribute("aria-pressed", "true");
+      });
+
+      historyToggle?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        closeTaskList();
+      });
+
+      historyPanel?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (event.target.closest(".history-item")) {
+          closeTaskList();
+        }
+      });
+
+      const closeAssistantPicker = () => {
+        assistantHome.classList.remove("picker-open");
+        agentSwitch.setAttribute("aria-expanded", "false");
+      };
+
+      agentSwitch?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const willOpen = !assistantHome.classList.contains("picker-open");
+        assistantHome.classList.toggle("picker-open", willOpen);
+        agentSwitch.setAttribute("aria-expanded", String(willOpen));
+      });
+
+      assistantPicker?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const card = event.target.closest(".assistant-card");
+        if (!card) return;
+
+        assistantPicker.querySelectorAll(".assistant-card").forEach((item) => {
+          item.classList.toggle("active", item === card);
+        });
+
+        activeAgentName.textContent = card.dataset.agentName;
+        activeAgentDescription.textContent = card.dataset.agentDescription;
+        if (card.dataset.agentTone === "logo") {
+          agentAvatar.innerHTML = '<img src="./logo/logo.webp" alt="" />';
+        } else {
+          agentAvatar.innerHTML = `<span class="agent-initial ${card.dataset.agentTone}">${card.dataset.agentInitial}</span>`;
+        }
+        closeAssistantPicker();
+      });
+
+      assistantPickerClose?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        closeAssistantPicker();
+      });
+
+      assistantHome?.addEventListener("click", (event) => {
+        if (
+          assistantHome.classList.contains("picker-open") &&
+          !event.target.closest("#assistantPicker") &&
+          !event.target.closest("#agentSwitch")
+        ) {
+          closeAssistantPicker();
+        }
+
+        if (
+          assistantHome.classList.contains("task-list-open") &&
+          !event.target.closest(".history-panel") &&
+          !event.target.closest("#taskListTrigger")
+        ) {
+          closeTaskList();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeAssistantPicker();
+          closeTaskList();
+        }
+      });
+    </script>
+  </body>
+</html>

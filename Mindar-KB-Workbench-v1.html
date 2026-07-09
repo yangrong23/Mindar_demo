@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mindar KB Overview</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fbfbfc;
+        --panel: #ffffff;
+        --line: #e6e7ea;
+        --line-strong: #d9dce1;
+        --text: #17181c;
+        --muted: #7b808a;
+        --soft: #f1f2f4;
+        --hover: #eceef1;
+        --active: #e4e7ec;
+        --badge: #e7e9ed;
+        --blue: #3b6fdc;
+        --green: #179c70;
+        --orange: #c56f2b;
+        --pink: #c83b73;
+        --purple: #7c54c7;
+        --sidebar-width: 272px;
+        --sidebar-collapsed-width: 64px;
+        --shadow-sm: 0 1px 2px rgba(24, 27, 34, 0.06);
+        --shadow-md: 0 18px 44px rgba(24, 27, 34, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        margin: 0;
+        height: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          "SF Pro Display",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+
+      svg {
+        display: block;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      body.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+      }
+
+      .left {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .workbench {
+        display: grid;
+        grid-template-rows: 72px minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+        padding: 0 22px 0 24px;
+        background: #fbfbfc;
+      }
+
+      .kb-identity {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .kb-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 13px;
+        background: var(--blue);
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(59, 111, 220, 0.18);
+      }
+
+      .kb-title-wrap {
+        min-width: 0;
+      }
+
+      .kb-title-line {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .kb-title-line h1 {
+        margin: 0;
+        overflow: hidden;
+        color: #202229;
+        font-size: 22px;
+        font-weight: 720;
+        letter-spacing: -0.025em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 9px;
+        border: 1px solid #e5e6ea;
+        border-radius: 999px;
+        background: #fff;
+        color: #4f5661;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .live-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .live-inline-label {
+        color: #6d7480;
+        font-size: 12px;
+        font-weight: 560;
+      }
+
+      .live-inline.is-static .live-inline-label {
+        color: #7d838d;
+      }
+
+      .live-inline-control {
+        position: relative;
+        width: 38px;
+        height: 22px;
+        border: 0;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: inset 0 0 0 1px rgba(18, 95, 50, 0.08);
+        cursor: pointer;
+        transition: background 160ms ease;
+      }
+
+      .live-inline-control::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 18px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
+        transition: left 160ms ease;
+      }
+
+      .live-inline.is-static .live-inline-control {
+        background: #cfd4dc;
+        box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+      }
+
+      .live-inline.is-static .live-inline-control::after {
+        left: 2px;
+      }
+
+      .top-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .top-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 14px;
+        border: 1px solid #e5e6ea;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        color: #4f5661;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 680;
+        white-space: nowrap;
+      }
+
+      .top-button.primary {
+        border-color: var(--blue);
+        background: var(--blue);
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(59, 111, 220, 0.2);
+      }
+
+      .kb-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 360px) minmax(420px, 1fr) minmax(300px, 350px);
+        gap: 12px;
+        min-height: 0;
+        padding: 0 12px 12px;
+        overflow: hidden;
+      }
+
+      .panel {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 54px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #2f333b;
+        font-size: 16px;
+        font-weight: 720;
+        letter-spacing: -0.015em;
+      }
+
+      .panel-title span {
+        color: #9a9faa;
+        font-weight: 620;
+      }
+
+      .panel-icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #626976;
+        cursor: pointer;
+      }
+
+      .panel-icon-button:hover {
+        background: var(--hover);
+      }
+
+      .source-body {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .add-source {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 38px;
+        margin: 14px 16px 12px;
+        border: 1px solid #e5e6ea;
+        border-radius: 999px;
+        background: #fff;
+        color: #2d323a;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .source-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 16px 10px;
+        color: #5c636e;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .source-list {
+        display: grid;
+        gap: 2px;
+        min-height: 0;
+        flex: 1;
+        overflow: auto;
+        padding: 0 10px 12px;
+      }
+
+      .source-item {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) 22px;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 8px;
+        border-radius: 11px;
+        color: #3f4550;
+        font-size: 13px;
+        font-weight: 560;
+      }
+
+      .source-item:hover,
+      .source-item.active {
+        background: #f5f7fa;
+      }
+
+      .source-item strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .doc-icon {
+        color: #4d7fed;
+      }
+
+      .check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        background: #e0e4ec;
+        color: #6a7280;
+      }
+
+      .notes-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 0 16px;
+        border-top: 1px solid var(--line);
+        color: #3c424c;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .chat-panel {
+        position: relative;
+      }
+
+      .chat-scroll {
+        min-height: 0;
+        flex: 1;
+        overflow: auto;
+        padding: 22px 24px 150px;
+      }
+
+      .library-overview {
+        margin-bottom: 18px;
+      }
+
+      .library-overview h2 {
+        margin: 0 0 8px;
+        color: #252932;
+        font-size: 24px;
+        font-weight: 730;
+        letter-spacing: -0.028em;
+      }
+
+      .library-overview p {
+        max-width: 720px;
+        margin: 0;
+        color: #747b86;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .summary-card {
+        overflow: hidden;
+        border: 1px solid #e2e6ee;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(24, 27, 34, 0.06);
+      }
+
+      .summary-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 56px;
+        padding: 0 18px;
+        border-bottom: 1px solid #edf0f4;
+        background: linear-gradient(180deg, #f8fbff, #fff);
+      }
+
+      .summary-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #2e333c;
+        font-size: 15px;
+        font-weight: 760;
+      }
+
+      .summary-stats {
+        display: flex;
+        gap: 8px;
+      }
+
+      .stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 8px;
+        background: #f1f3f7;
+        color: #69717e;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .summary-copy {
+        padding: 18px 22px 20px;
+        color: #363b45;
+        font-size: 15px;
+        font-weight: 560;
+        line-height: 1.78;
+      }
+
+      .summary-copy strong {
+        color: #252932;
+        font-weight: 760;
+      }
+
+      .card-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 22px 20px;
+      }
+
+      .save-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 12px;
+        border: 1px solid #e5e6ea;
+        border-radius: 999px;
+        background: #fff;
+        color: #343a43;
+        font-size: 13px;
+        font-weight: 680;
+      }
+
+      .ghost-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        color: #737a86;
+      }
+
+      .prompt-list {
+        display: grid;
+        gap: 8px;
+        max-width: 720px;
+        margin-top: 18px;
+      }
+
+      .prompt-chip {
+        justify-self: start;
+        padding: 12px 16px;
+        border: 0;
+        border-radius: 12px;
+        background: #f6f7f9;
+        color: #535a65;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 590;
+        text-align: left;
+      }
+
+      .chat-composer {
+        position: absolute;
+        right: 24px;
+        bottom: 18px;
+        left: 24px;
+        border: 1px solid #e5e6ea;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 14px 34px rgba(24, 27, 34, 0.08);
+      }
+
+      .composer-input {
+        min-height: 58px;
+        padding: 16px 16px 6px;
+        color: #9aa0aa;
+        font-size: 15px;
+      }
+
+      .composer-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 42px;
+        padding: 0 12px 10px 16px;
+        color: #737b87;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .send-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--blue);
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .studio-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 18px 16px;
+      }
+
+      .studio-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 30px;
+        min-height: 64px;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        border: 0;
+        border-radius: 14px;
+        color: #2f3540;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .studio-card strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 13px;
+        font-weight: 740;
+        letter-spacing: 0;
+      }
+
+      .studio-card .studio-icon {
+        color: var(--tone);
+      }
+
+      .studio-card svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .studio-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.52);
+        color: #59616d;
+      }
+
+      .tone-blue {
+        --tone: #4f46ff;
+        background: #eef1ff;
+      }
+
+      .tone-green {
+        --tone: #087f66;
+        background: #e9fbf3;
+      }
+
+      .tone-purple {
+        --tone: #7417e8;
+        background: #f6efff;
+      }
+
+      .tone-orange {
+        --tone: #a64d00;
+        background: #fff8e8;
+      }
+
+      .tone-cyan {
+        --tone: #057594;
+        background: #e8fbfb;
+      }
+
+      .tone-red {
+        --tone: #b64a46;
+        background: #faeeee;
+      }
+
+      .tone-mint {
+        --tone: #008668;
+        background: #e8fbf3;
+      }
+
+      .tone-lavender {
+        --tone: #6b20ea;
+        background: #f2eeff;
+      }
+
+      .outputs {
+        min-height: 0;
+        flex: 1;
+        overflow: auto;
+        border-top: 1px solid var(--line);
+        padding: 16px 16px 18px;
+      }
+
+      .outputs h3 {
+        margin: 0 0 12px;
+        color: #393f49;
+        font-size: 15px;
+        font-weight: 730;
+      }
+
+      .output-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .output-item {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr) 24px;
+        align-items: center;
+        gap: 10px;
+        min-height: 54px;
+        border-radius: 12px;
+      }
+
+      .output-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #f1f3f7;
+        color: #5872b5;
+      }
+
+      .output-item strong {
+        display: block;
+        overflow: hidden;
+        color: #383e48;
+        font-size: 13px;
+        font-weight: 720;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .output-item span {
+        display: block;
+        margin-top: 3px;
+        color: #8a909a;
+        font-size: 12px;
+      }
+
+      @media (max-width: 1320px) {
+        .kb-grid {
+          grid-template-columns: minmax(260px, 320px) minmax(380px, 1fr) minmax(280px, 320px);
+        }
+      }
+
+      @media (max-width: 1080px) {
+        .kb-grid {
+          grid-template-columns: minmax(280px, 0.9fr) minmax(360px, 1.1fr);
+        }
+
+        .studio-panel {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="sidebar-collapsed">
+    <div class="shell">
+      <aside class="left" data-shared-left></aside>
+
+      <main class="workbench">
+        <header class="topbar">
+          <div class="kb-identity">
+            <div class="kb-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4.5" y="5" width="4" height="14" rx="1.2" />
+                <rect x="9.7" y="5" width="4" height="14" rx="1.2" />
+                <path d="M15 5.4 17.4 5a1.2 1.2 0 0 1 1.4 1l2 10.9a1.2 1.2 0 0 1-1 1.4l-2.4.4L15 5.4Z" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="kb-title-wrap">
+              <div class="kb-title-line">
+                <h1>AI CRO Workspace</h1>
+                <span class="status-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 11a4 4 0 1 0-8 0v3H6v7h12v-7h-2v-3Z" /><path d="M12 17v2" stroke-linecap="round" /></svg>
+                  Shared
+                </span>
+                <div class="live-inline" id="libraryLiveSwitch" aria-label="Knowledge mode">
+                  <button class="live-inline-control" type="button" aria-label="Live mode on" aria-pressed="true"></button>
+                  <span class="live-inline-label">Live</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="top-actions">
+            <button class="top-button primary" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round" /></svg>
+              Create library
+            </button>
+            <button class="top-button" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.7 15.4 6.3M8.6 13.3l6.8 4.4" /></svg>
+              Share
+            </button>
+            <button class="top-button" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1A2 2 0 0 1 4.2 17l.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1A2 2 0 0 1 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 0 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
+              Settings
+            </button>
+          </div>
+        </header>
+
+        <section class="kb-grid" aria-label="Knowledge base workbench">
+          <aside class="panel sources-panel">
+            <div class="panel-head">
+              <div class="panel-title">Sources <span>(48)</span></div>
+              <button class="panel-icon-button" type="button" aria-label="Collapse sources">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M15 5v14" /></svg>
+              </button>
+            </div>
+            <div class="source-body">
+              <button class="add-source" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round" /></svg>
+                Add sources
+              </button>
+
+              <div class="source-toolbar">
+                <span>Included 48 items</span>
+                <span>Select all <span class="check">✓</span></span>
+              </div>
+
+              <div class="source-list">
+                <div class="source-item active"><span class="doc-icon">▤</span><strong>AI Revenue Operations Benchmarks 2026</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>Designing Agentic Sales Playbooks</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>Enterprise CRO Automation Landscape</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>Pipeline Intelligence with LLM Agents</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>Customer Discovery Interview Notes</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>AI SDR Workflow Field Report</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>Sales Enablement Knowledge Graph</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>Pricing Experiments and Conversion Lift</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>From Notes to Operating Cadence</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>Q3 Account Expansion Retrospective</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>AI Native Knowledge Operations</strong><span class="check">✓</span></div>
+                <div class="source-item"><span class="doc-icon">▤</span><strong>Forecast Review Meeting Transcript</strong><span class="check">✓</span></div>
+              </div>
+            </div>
+            <div class="notes-footer">
+              <span>Notes (7)</span>
+              <span>＋</span>
+            </div>
+          </aside>
+
+          <section class="panel chat-panel">
+            <div class="panel-head">
+              <div class="panel-title">Chat</div>
+              <div class="top-actions">
+                <button class="panel-icon-button" type="button" aria-label="Tune context">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M8 5v4M16 15v4" stroke-linecap="round" /></svg>
+                </button>
+                <button class="panel-icon-button" type="button" aria-label="More">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="chat-scroll">
+              <div class="library-overview">
+                <h2>AI CRO Workspace</h2>
+                <p>Mindar reads this library as a living revenue operations workspace: evidence, decisions, and automation tasks are connected so the knowledge can keep evolving.</p>
+              </div>
+
+              <article class="summary-card">
+                <div class="summary-card-head">
+                  <div class="summary-title">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3b6fdc" stroke-width="1.9"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /></svg>
+                    AI Summary
+                  </div>
+                  <div class="summary-stats">
+                    <span class="stat-pill">48 sources</span>
+                    <span class="stat-pill">7 notes</span>
+                  </div>
+                </div>
+                <div class="summary-copy">
+                  This library shows a clear shift from static sales documentation toward <strong>AI-native revenue operations</strong>. The strongest thread is that CRO teams need a workspace where customer notes, pipeline reviews, pricing experiments, and enablement material continuously become usable decisions.
+                  <br /><br />
+                  Mindar identifies three active knowledge loops: <strong>source collection</strong> from meetings and market research, <strong>structured synthesis</strong> into playbooks and account patterns, and <strong>automation execution</strong> through follow-up tasks, monitoring briefs, and make-live routines. The next useful step is to turn the current benchmark notes into repeatable workflows for account expansion and forecast review.
+                </div>
+                <div class="card-actions">
+                  <button class="save-note" type="button">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v16l-6-3-6 3V4Z" /></svg>
+                    Save to note
+                  </button>
+                  <span class="ghost-action">▣</span>
+                  <span class="ghost-action">👍</span>
+                  <span class="ghost-action">👎</span>
+                </div>
+              </article>
+
+              <div class="prompt-list">
+                <button class="prompt-chip" type="button">Which account-expansion patterns appear most often in this library?</button>
+                <button class="prompt-chip" type="button">Create a make-live workflow for weekly forecast review.</button>
+                <button class="prompt-chip" type="button">What evidence is missing before turning this into a team playbook?</button>
+              </div>
+            </div>
+
+            <div class="chat-composer">
+              <div class="composer-input">Ask this library anything...</div>
+              <div class="composer-footer">
+                <span>Using 48 sources</span>
+                <button class="send-button" type="button" aria-label="Send">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel studio-panel">
+            <div class="panel-head">
+              <div class="panel-title">Studio</div>
+              <button class="panel-icon-button" type="button" aria-label="Collapse studio">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M15 5v14" /></svg>
+              </button>
+            </div>
+
+            <div class="studio-grid">
+              <button class="studio-card tone-orange" type="button">
+                <span><span class="studio-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v11H6V4Z" /><path d="M12 15v5M8 20h8" stroke-linecap="round" /></svg>
+                </span><strong>Slides</strong></span><span class="studio-arrow">›</span>
+              </button>
+              <button class="studio-card tone-blue" type="button">
+                <span><span class="studio-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l3 3v15H6V3Z" /><path d="M15 3v4h4M9 12h6M9 16h5" stroke-linecap="round" /></svg>
+                </span><strong>Report</strong></span><span class="studio-arrow">›</span>
+              </button>
+              <button class="studio-card tone-cyan" type="button">
+                <span><span class="studio-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18-6-6 6-6M15 6l6 6-6 6M13 4 11 20" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span><strong>Web App</strong></span><span class="studio-arrow">›</span>
+              </button>
+              <button class="studio-card tone-mint" type="button">
+                <span><span class="studio-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" stroke-linecap="round" /></svg>
+                </span><strong>Audio</strong></span><span class="studio-arrow">›</span>
+              </button>
+              <button class="studio-card tone-purple" type="button">
+                <span><span class="studio-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 8 4-8 4-8-4 8-4Z" /><path d="m4 12 8 4 8-4M4 17l8 4 8-4" stroke-linejoin="round" /></svg>
+                </span><strong>Flashcards</strong></span><span class="studio-arrow">›</span>
+              </button>
+              <button class="studio-card tone-lavender" type="button">
+                <span><span class="studio-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M9.7 9a2.6 2.6 0 1 1 4.4 1.9c-.9.7-1.5 1.1-1.7 2.2M12 17h.01" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span><strong>Quiz</strong></span><span class="studio-arrow">›</span>
+              </button>
+              <button class="studio-card tone-lavender" type="button">
+                <span><span class="studio-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h8v8H5V5ZM6 19l5-5 3 3 2-2 3 4H6Z" /><path d="M17 5v4M15 7h4" stroke-linecap="round" /></svg>
+                </span><strong>Image</strong></span><span class="studio-arrow">›</span>
+              </button>
+              <button class="studio-card tone-lavender" type="button">
+                <span><span class="studio-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14v10H5V7Z" /><path d="M9 7l2-3h4l-2 3M8 12h.01M11 12h5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span><strong>Video</strong></span><span class="studio-arrow">›</span>
+              </button>
+            </div>
+
+            <div class="outputs">
+              <h3>Generated notes</h3>
+              <div class="output-list">
+                <div class="output-item">
+                  <span class="output-mark">▦</span>
+                  <div><strong>AI CRO Operating Brief</strong><span>48 sources · 12 min ago</span></div>
+                  <span>⋮</span>
+                </div>
+                <div class="output-item">
+                  <span class="output-mark">⌘</span>
+                  <div><strong>Account Expansion Map</strong><span>18 sources · Today</span></div>
+                  <span>⋮</span>
+                </div>
+                <div class="output-item">
+                  <span class="output-mark">◫</span>
+                  <div><strong>Forecast Review Workflow</strong><span>7 notes · Yesterday</span></div>
+                  <span>⋮</span>
+                </div>
+                <div class="output-item">
+                  <span class="output-mark">▥</span>
+                  <div><strong>Pipeline Intelligence Audio</strong><span>Created by Mindar · 2d ago</span></div>
+                  <span>⋮</span>
+                </div>
+              </div>
+            </div>
+
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script src="shared-layout.js"></script>
+    <script>
+      const sidebarToggle = document.getElementById("sidebarToggle");
+      const libraryLiveSwitch = document.getElementById("libraryLiveSwitch");
+      const libraryLiveControl = libraryLiveSwitch?.querySelector(".live-inline-control");
+      const libraryLiveLabel = libraryLiveSwitch?.querySelector(".live-inline-label");
+
+      function setLibraryLiveMode(isLive) {
+        if (!libraryLiveSwitch || !libraryLiveControl || !libraryLiveLabel) return;
+
+        libraryLiveSwitch.classList.toggle("is-static", !isLive);
+        libraryLiveLabel.textContent = isLive ? "Live" : "Static";
+        libraryLiveControl.setAttribute("aria-pressed", String(isLive));
+        libraryLiveControl.setAttribute("aria-label", isLive ? "Live mode on" : "Static mode on");
+      }
+
+      libraryLiveControl?.addEventListener("click", () => {
+        const isLive = libraryLiveControl.getAttribute("aria-pressed") !== "true";
+        setLibraryLiveMode(isLive);
+      });
+
+      if (sidebarToggle) {
+        sidebarToggle.setAttribute("aria-pressed", "true");
+        sidebarToggle.setAttribute("aria-label", "Expand sidebar");
+        sidebarToggle.addEventListener("click", () => {
+          const collapsed = document.body.classList.toggle("sidebar-collapsed");
+          sidebarToggle.setAttribute("aria-pressed", String(collapsed));
+          sidebarToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+        });
+      }
+    </script>
+  </body>
+</html>

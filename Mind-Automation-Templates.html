@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Automation Templates - Mindar</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fbfbfc;
+        --panel: #ffffff;
+        --line: #e6e7ea;
+        --line-strong: #d9dce1;
+        --text: #17181c;
+        --muted: #7b808a;
+        --soft: #f1f2f4;
+        --hover: #eceef1;
+        --sidebar-width: 272px;
+        --sidebar-collapsed-width: 64px;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      }
+
+      svg { display: block; }
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      body.sidebar-collapsed .shell {
+        grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+      }
+
+      .center {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        background: #fff;
+      }
+
+      .workspace {
+        width: min(1120px, calc(100% - 72px));
+        margin: 0 auto;
+        padding: 28px 0 64px;
+      }
+
+      .page-topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 22px;
+      }
+
+      .page-topbar h1 {
+        margin: 0;
+        color: #202226;
+        font-size: 26px;
+        font-weight: 720;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+      }
+
+      .page-topbar p {
+        max-width: 560px;
+        margin: 8px 0 0;
+        color: #747a84;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.55;
+      }
+
+      .page-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .ghost-button,
+      .add-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .ghost-button {
+        border: 1px solid #e5e6ea;
+        background: #fff;
+        color: #4f5661;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.04);
+        text-decoration: none;
+      }
+
+      .ghost-button:hover {
+        background: #fbfbfc;
+        border-color: #d6dae2;
+        box-shadow: 0 4px 12px rgba(24, 27, 34, 0.06);
+      }
+
+      .add-button {
+        border: 1px solid #17181c;
+        background: #fff;
+        color: #17181c;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.04);
+      }
+
+      .add-button:hover {
+        background: #f7f7f8;
+        box-shadow: 0 4px 12px rgba(24, 27, 34, 0.06);
+      }
+
+      .back-row {
+        margin-bottom: 24px;
+      }
+
+      .section-label {
+        margin: 0 0 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #eceef2;
+        color: #8b919b;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .template-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        align-items: stretch;
+      }
+
+      .template-card {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+        min-height: 92px;
+        height: 100%;
+        padding: 14px;
+        border: 1px solid #e7e8ec;
+        border-radius: 12px;
+        background: #fff;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+        font-family: inherit;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.04);
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      .template-card:hover {
+        border-color: #d5dae3;
+        box-shadow: 0 6px 18px rgba(24, 27, 34, 0.06);
+        transform: translateY(-1px);
+      }
+
+      .template-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #f4f5f7;
+        color: #5f6773;
+      }
+
+      .template-icon svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .template-card strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #22262d;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        line-height: 1.35;
+      }
+
+      .template-card span {
+        display: -webkit-box;
+        overflow: hidden;
+        color: #8b919b;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.45;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 48px 24px 24px;
+        background: rgba(24, 27, 34, 0.28);
+        backdrop-filter: blur(3px);
+      }
+
+      .modal-backdrop.is-open {
+        display: flex;
+      }
+
+      .automation-modal {
+        width: min(640px, 100%);
+        max-height: calc(100vh - 72px);
+        overflow: auto;
+        border: 1px solid #e5e6ea;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 24px 64px rgba(24, 27, 34, 0.18);
+      }
+
+      .automation-modal-head {
+        padding: 22px 24px 0;
+      }
+
+      .automation-modal-head h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 720;
+        letter-spacing: -0.02em;
+      }
+
+      .automation-form {
+        display: grid;
+        gap: 16px;
+        padding: 18px 24px 20px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field label,
+      .field .field-label {
+        color: #3a404a;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.3;
+      }
+
+      .field .field-hint {
+        margin-top: -4px;
+        color: #8b919b;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      .text-input,
+      .select-input,
+      .date-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #e5e6ea;
+        border-radius: 10px;
+        background: #fff;
+        color: #17181c;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+      }
+
+      .text-input::placeholder,
+      .select-input,
+      .date-input::placeholder {
+        color: #a3a8b0;
+      }
+
+      .workspace-input {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid #e5e6ea;
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .workspace-add {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border: 0;
+        border-radius: 999px;
+        background: #f2f3f5;
+        color: #6f7580;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      .workspace-placeholder {
+        color: #a3a8b0;
+        font-size: 14px;
+      }
+
+      .prompt-wrap {
+        display: grid;
+        gap: 0;
+        overflow: hidden;
+        border: 1px solid #e5e6ea;
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .prompt-textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px 14px 8px;
+        border: 0;
+        resize: vertical;
+        background: transparent;
+        color: #17181c;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .prompt-textarea:focus {
+        outline: none;
+      }
+
+      .prompt-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 42px;
+        padding: 0 10px 8px;
+      }
+
+      .prompt-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .tool-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 10px;
+        border: 1px solid #eceef2;
+        border-radius: 999px;
+        background: #fff;
+        color: #4f5661;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .tool-chip svg {
+        width: 14px;
+        height: 14px;
+        color: #727984;
+      }
+
+      .access-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 10px;
+        border: 1px solid #f0dcc8;
+        border-radius: 999px;
+        background: #fff8f2;
+        color: #b56a2c;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .access-chip svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .schedule-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 10px;
+        background: #f4f4f5;
+      }
+
+      .schedule-tab {
+        height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #7e828a;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .schedule-tab.active {
+        background: #fff;
+        color: #25282e;
+        box-shadow: 0 1px 2px rgba(24, 27, 34, 0.06);
+      }
+
+      .schedule-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 120px;
+        gap: 10px;
+      }
+
+      .time-input-wrap {
+        position: relative;
+      }
+
+      .time-input-wrap svg {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        color: #8b919b;
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
+
+      .time-input-wrap .text-input {
+        padding-right: 36px;
+      }
+
+      .modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 0 24px 22px;
+      }
+
+      .modal-cancel,
+      .modal-submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 38px;
+        padding: 0 18px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .modal-cancel {
+        border: 1px solid #e5e6ea;
+        background: #fff;
+        color: #4f5661;
+      }
+
+      .modal-cancel:hover {
+        background: #f7f8fa;
+      }
+
+      .modal-submit {
+        border: 0;
+        background: #17181c;
+        color: #fff;
+      }
+
+      .modal-submit:hover {
+        background: #2a2d33;
+      }
+
+      @media (max-width: 980px) {
+        .template-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 640px) {
+        .template-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .schedule-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body class="sidebar-collapsed assistant-collapsed">
+    <div class="shell">
+      <aside class="left" data-shared-left></aside>
+
+      <main class="center">
+        <section class="workspace">
+          <header class="page-topbar">
+            <div>
+              <h1>Automation</h1>
+              <p>Manage your automation tasks and view recent run history.</p>
+            </div>
+            <div class="page-actions">
+              <button class="add-button" type="button" id="openBlankModal">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round" /></svg>
+                Add
+              </button>
+            </div>
+          </header>
+
+          <div class="back-row">
+            <a class="ghost-button" href="Mind-Automation.html">Back</a>
+          </div>
+
+          <p class="section-label">Start with templates</p>
+          <div class="template-grid" id="templateGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="automationModal" aria-hidden="true">
+      <div class="automation-modal" role="dialog" aria-modal="true" aria-labelledby="automationModalTitle">
+        <div class="automation-modal-head">
+          <h2 id="automationModalTitle">Add automation</h2>
+        </div>
+
+        <form class="automation-form" id="automationForm">
+          <div class="field">
+            <label for="automationName">Name</label>
+            <input class="text-input" id="automationName" name="name" type="text" placeholder="" />
+          </div>
+
+          <div class="field">
+            <label for="automationWorkspace">Workspace (Optional)</label>
+            <div class="workspace-input">
+              <button class="workspace-add" type="button" aria-label="Add workspace">+</button>
+              <span class="workspace-placeholder">Select workspace</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="automationPrompt">Prompt</label>
+            <div class="prompt-wrap">
+              <textarea class="prompt-textarea" id="automationPrompt" name="prompt" placeholder="Describe what this automation should do..."></textarea>
+              <div class="prompt-toolbar">
+                <div class="prompt-tools">
+                  <button class="tool-chip" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" stroke-linejoin="round" /></svg>
+                    Fast
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                  <button class="tool-chip" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 7 3 3-8 8H6v-3l8-8Z" /><path d="M16 5l3 3" stroke-linecap="round" /></svg>
+                    Skills
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                  <button class="tool-chip" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 7 8h3v4h4V8h3l-5-5Z" /><path d="M6 14h12v7H6v-7Z" /></svg>
+                    Summon Expert
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </div>
+                <button class="access-chip" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 9v4M12 17h.01" stroke-linecap="round" /><path d="M10.3 4.5 2.6 18a1.8 1.8 0 0 0 1.6 2.7h15.6a1.8 1.8 0 0 0 1.6-2.7L13.7 4.5a1.8 1.8 0 0 0-3.4 0Z" stroke-linejoin="round" /></svg>
+                  Full access
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">Connectors</div>
+            <div class="field-hint">(Check to authorize the connector for use in tasks without confirmation)</div>
+            <select class="select-input" id="automationConnectors" name="connectors">
+              <option value="">Select connectors</option>
+              <option value="github">GitHub</option>
+              <option value="slack">Slack</option>
+              <option value="calendar">Google Calendar</option>
+              <option value="email">Email</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-label">Schedule</div>
+            <div class="schedule-tabs" role="tablist" aria-label="Schedule type">
+              <button class="schedule-tab active" type="button" data-schedule-tab="specific">Specific Time</button>
+              <button class="schedule-tab" type="button" data-schedule-tab="repeat">Repeats Every</button>
+              <button class="schedule-tab" type="button" data-schedule-tab="once">Once</button>
+            </div>
+            <div class="schedule-row" style="margin-top: 10px;">
+              <select class="select-input" id="automationFrequency">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+              <div class="time-input-wrap">
+                <input class="text-input" id="automationTime" type="time" value="09:00" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 2.5" stroke-linecap="round" /></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="automationDateRange">Effective date range (Optional. Leave blank to keep it always active.)</label>
+            <input class="date-input" id="automationDateRange" type="text" placeholder="Select effective dates" />
+          </div>
+        </form>
+
+        <div class="modal-footer">
+          <button class="modal-cancel" type="button" id="closeAutomationModal">Cancel</button>
+          <button class="modal-submit" type="button" id="submitAutomation">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="shared-layout.js"></script>
+    <script src="demo-interactions.js"></script>
+    <script>
+      const TEMPLATES = [
+        {
+          title: "Daily AI News Briefing",
+          description: "Track key AI updates and summarize the most important stories every morning.",
+          prompt: "Search for the most important AI news from the last 24 hours and summarize them into a concise morning briefing.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14v12H5V6Z" /><path d="M8 10h8M8 14h5" stroke-linecap="round" /></svg>'
+        },
+        {
+          title: "Daily 5 English Words",
+          description: "Recommend 5 practical words with examples and short usage notes.",
+          prompt: "Recommend 5 practical English words with pronunciation hints, example sentences, and a short quiz.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h10M4 17h7" stroke-linecap="round" /><path d="m16 15 3 3 4-6" stroke-linecap="round" stroke-linejoin="round" /></svg>'
+        },
+        {
+          title: "Daily Bedtime Story for Kids",
+          description: "Write a gentle 3-5 minute bedtime story with a positive theme.",
+          prompt: "Write a gentle 3-5 minute bedtime story for kids with a warm tone and a positive lesson.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h14v14H5V5Z" /><path d="M8 9h8M8 13h6" stroke-linecap="round" /></svg>'
+        },
+        {
+          title: "Weekly Work Report",
+          description: "Review weekly PR and Issue activity and draft a concise status report.",
+          prompt: "Review this week's PRs, issues, and notes, then draft a concise weekly work report with risks and next steps.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l4 4v14H7V3Z" /><path d="M14 3v5h5M10 13h6M10 17h5" stroke-linecap="round" /></svg>'
+        },
+        {
+          title: "Classic Movie Pick",
+          description: "Recommend one highly acclaimed classic movie with a short rationale.",
+          prompt: "Recommend one highly acclaimed classic movie I have not watched recently and explain why it is worth watching tonight.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14v10H5V7Z" /><path d="M9 7l2-3h4l-2 3M8 12h.01M11 12h5" stroke-linecap="round" stroke-linejoin="round" /></svg>'
+        },
+        {
+          title: "On This Day",
+          description: "Pick one interesting event that happened on today's date in history.",
+          prompt: "Find one interesting historical event that happened on today's date and summarize it in a short note.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" stroke-linecap="round" /></svg>'
+        },
+        {
+          title: "Daily Why",
+          description: "Ask one fun why-question first, then explain the answer clearly.",
+          prompt: "Ask one fun why-question, wait for my answer if needed, then explain the science behind it clearly.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8" /><path d="M9.7 9a2.6 2.6 0 1 1 4.4 1.9c-.9.7-1.5 1.1-1.7 2.2M12 17h.01" stroke-linecap="round" stroke-linejoin="round" /></svg>'
+        },
+        {
+          title: "Family Check-in Reminder",
+          description: "Remind me every Sunday at 10:00 to check in with family.",
+          prompt: "Every Sunday at 10:00, remind me to send a short family check-in message and suggest one thoughtful question.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3" /><path d="M3.5 19a4.5 4.5 0 0 1 9 0M16 10a2.5 2.5 0 1 0 0-5M18 19a4 4 0 0 0-3.2-3.9" stroke-linecap="round" /></svg>'
+        },
+        {
+          title: "Health Checkup Reminder",
+          description: "At 07:00 on 2026/04/08, remind me to book a health checkup.",
+          prompt: "At 07:00 on 2026/04/08, remind me to book my annual health checkup and list what to prepare.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 7v10M7 12h10" stroke-linecap="round" /><rect x="4" y="4" width="16" height="16" rx="4" /></svg>'
+        },
+        {
+          title: "Interview Prep Reminder",
+          description: "Every 2 hours on weekdays, nudge me to review interview prep notes.",
+          prompt: "Every 2 hours on weekdays, remind me to review interview prep notes and suggest one practice question.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7h8M8 11h8M8 15h5" stroke-linecap="round" /><rect x="5" y="4" width="14" height="16" rx="2" /></svg>'
+        },
+        {
+          title: "Pre-meeting Preparation",
+          description: "Before the meeting starts, remind me to review agenda and open questions.",
+          prompt: "15 minutes before my next meeting, remind me to review the agenda, attendees, and my open questions.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" stroke-linecap="round" /><path d="M8 14h4" stroke-linecap="round" /></svg>'
+        },
+        {
+          title: "Cute Pet Phone Wallpaper",
+          description: "Randomly pick one of 7 visual styles and generate a cute pet wallpaper.",
+          prompt: "Randomly pick one of 7 visual styles and generate a cute pet phone wallpaper concept with color notes.",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 14a3 3 0 1 0-6 0M22 14a3 3 0 1 0-6 0" /><path d="M8.5 14.5c1.2-2.8 3.3-4.5 6-4.5s4.8 1.7 6 4.5" /><path d="M12 6c-1.8 0-3.2 1.2-3.8 3" stroke-linecap="round" /></svg>'
+        }
+      ];
+
+      const templateGrid = document.getElementById("templateGrid");
+      const modal = document.getElementById("automationModal");
+      const nameInput = document.getElementById("automationName");
+      const promptInput = document.getElementById("automationPrompt");
+      const scheduleTabs = document.querySelectorAll("[data-schedule-tab]");
+
+      templateGrid.innerHTML = TEMPLATES.map((template, index) => `
+        <button class="template-card" type="button" data-template-index="${index}">
+          <span class="template-icon" aria-hidden="true">${template.icon}</span>
+          <span>
+            <strong>${template.title}</strong>
+            <span>${template.description}</span>
+          </span>
+        </button>
+      `).join("");
+
+      function openModal(template) {
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        nameInput.value = template?.title || "";
+        promptInput.value = template?.prompt || "";
+        nameInput.focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      document.getElementById("openBlankModal").addEventListener("click", () => openModal());
+      document.getElementById("closeAutomationModal").addEventListener("click", closeModal);
+      document.getElementById("submitAutomation").addEventListener("click", () => {
+        window.location.href = "Mind-Automation.html";
+      });
+
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+
+      templateGrid.querySelectorAll(".template-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const template = TEMPLATES[Number(card.dataset.templateIndex)];
+          openModal(template);
+        });
+      });
+
+      scheduleTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          scheduleTabs.forEach((item) => item.classList.toggle("active", item === tab));
+        });
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+      });
+
+      const sidebarToggle = document.getElementById("sidebarToggle");
+      if (sidebarToggle) {
+        sidebarToggle.setAttribute("aria-pressed", "true");
+      }
+
+      if (new URLSearchParams(location.search).get("new") === "1") {
+        openModal();
+      }
+    </script>
+  </body>
+</html>
